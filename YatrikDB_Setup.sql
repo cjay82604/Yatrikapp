@@ -1,0 +1,180 @@
+-- =========================================================================
+-- DATABASE CREATION & SETUP SCRIPT FOR YATRIK HOTEL RESERVATION SYSTEM
+-- Target RDBMS: Microsoft SQL Server (LocalDB / Express / Enterprise)
+-- =========================================================================
+
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'YatrikDB')
+BEGIN
+    CREATE DATABASE YatrikDB;
+END
+GO
+
+USE YatrikDB;
+GO
+
+-- 1. USERS TABLE
+IF OBJECT_ID('dbo.Users', 'U') IS NULL
+BEGIN
+    CREATE TABLE Users (
+        UserId INT IDENTITY(1,1) PRIMARY KEY,
+        FullName NVARCHAR(100) NOT NULL,
+        Email NVARCHAR(150) UNIQUE NOT NULL,
+        Password NVARCHAR(255) NOT NULL,
+        Mobile NVARCHAR(20) NULL,
+        Location NVARCHAR(100) DEFAULT 'India',
+        Status NVARCHAR(20) DEFAULT 'Active',
+        CreatedAt DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 2. ADMINS TABLE
+IF OBJECT_ID('dbo.Admins', 'U') IS NULL
+BEGIN
+    CREATE TABLE Admins (
+        AdminId INT IDENTITY(1,1) PRIMARY KEY,
+        FullName NVARCHAR(100) NOT NULL,
+        Email NVARCHAR(150) UNIQUE NOT NULL,
+        Password NVARCHAR(255) NOT NULL,
+        Phone NVARCHAR(20) NULL,
+        Location NVARCHAR(100) NULL,
+        CreatedAt DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 3. HOTELS TABLE
+IF OBJECT_ID('dbo.Hotels', 'U') IS NULL
+BEGIN
+    CREATE TABLE Hotels (
+        HotelId INT IDENTITY(1,1) PRIMARY KEY,
+        Name NVARCHAR(150) NOT NULL,
+        Category NVARCHAR(50) NOT NULL,
+        City NVARCHAR(100) NOT NULL,
+        State NVARCHAR(100) NULL,
+        Location NVARCHAR(200) NULL,
+        Description NVARCHAR(MAX) NULL,
+        Price DECIMAL(18,2) NOT NULL,
+        Rating DECIMAL(2,1) DEFAULT 4.5,
+        ReviewsCount INT DEFAULT 0,
+        ImageUrl NVARCHAR(500) NULL,
+        IsFullyBooked BIT DEFAULT 0,
+        CreatedAt DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 4. BOOKINGS TABLE
+IF OBJECT_ID('dbo.Bookings', 'U') IS NULL
+BEGIN
+    CREATE TABLE Bookings (
+        BookingId NVARCHAR(20) PRIMARY KEY,
+        UserId INT NULL CONSTRAINT FK_Bookings_User FOREIGN KEY REFERENCES Users(UserId) ON DELETE SET NULL,
+        HotelId INT NOT NULL CONSTRAINT FK_Bookings_Hotel FOREIGN KEY REFERENCES Hotels(HotelId) ON DELETE CASCADE,
+        GuestName NVARCHAR(100) NOT NULL,
+        GuestEmail NVARCHAR(150) NOT NULL,
+        GuestPhone NVARCHAR(20) NULL,
+        CheckInDate DATE NOT NULL,
+        CheckOutDate DATE NOT NULL,
+        Nights INT NOT NULL,
+        Guests INT DEFAULT 1,
+        Rooms INT DEFAULT 1,
+        BaseRate DECIMAL(18,2) NOT NULL,
+        SubTotal DECIMAL(18,2) NOT NULL,
+        TaxAmount DECIMAL(18,2) NOT NULL,
+        TotalAmount DECIMAL(18,2) NOT NULL,
+        PaymentMethod NVARCHAR(50) DEFAULT 'Pay at hotel',
+        Status NVARCHAR(30) DEFAULT 'Confirmed',
+        BookingDate DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 5. REVIEWS TABLE
+IF OBJECT_ID('dbo.Reviews', 'U') IS NULL
+BEGIN
+    CREATE TABLE Reviews (
+        ReviewId INT IDENTITY(1,1) PRIMARY KEY,
+        HotelId INT NOT NULL CONSTRAINT FK_Reviews_Hotel FOREIGN KEY REFERENCES Hotels(HotelId) ON DELETE CASCADE,
+        UserId INT NULL CONSTRAINT FK_Reviews_User FOREIGN KEY REFERENCES Users(UserId) ON DELETE SET NULL,
+        GuestName NVARCHAR(100) NOT NULL,
+        GuestEmail NVARCHAR(150) NULL,
+        Rating INT CHECK (Rating >= 1 AND Rating <= 5),
+        Comment NVARCHAR(MAX) NOT NULL,
+        Status NVARCHAR(20) DEFAULT 'Published',
+        HelpfulCount INT DEFAULT 0,
+        ReviewDate DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 6. SAVED HOTELS (WISHLIST)
+IF OBJECT_ID('dbo.SavedHotels', 'U') IS NULL
+BEGIN
+    CREATE TABLE SavedHotels (
+        SavedId INT IDENTITY(1,1) PRIMARY KEY,
+        UserId INT NOT NULL CONSTRAINT FK_Saved_User FOREIGN KEY REFERENCES Users(UserId) ON DELETE CASCADE,
+        HotelId INT NOT NULL CONSTRAINT FK_Saved_Hotel FOREIGN KEY REFERENCES Hotels(HotelId) ON DELETE CASCADE,
+        SavedAt DATETIME DEFAULT GETDATE(),
+        CONSTRAINT UQ_Saved_User_Hotel UNIQUE(UserId, HotelId)
+    );
+END;
+
+-- 7. CONTACT MESSAGES
+IF OBJECT_ID('dbo.ContactMessages', 'U') IS NULL
+BEGIN
+    CREATE TABLE ContactMessages (
+        MessageId INT IDENTITY(1,1) PRIMARY KEY,
+        Name NVARCHAR(100) NOT NULL,
+        Email NVARCHAR(150) NOT NULL,
+        Phone NVARCHAR(20) NULL,
+        Subject NVARCHAR(150) NULL,
+        Message NVARCHAR(MAX) NOT NULL,
+        SubmittedAt DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- INDEXES FOR FAST QUERYING
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_Bookings_UserId')
+    CREATE NONCLUSTERED INDEX IX_Bookings_UserId ON Bookings(UserId);
+
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_Bookings_HotelId')
+    CREATE NONCLUSTERED INDEX IX_Bookings_HotelId ON Bookings(HotelId);
+
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_Reviews_HotelId')
+    CREATE NONCLUSTERED INDEX IX_Reviews_HotelId ON Reviews(HotelId);
+
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_SavedHotels_UserId')
+    CREATE NONCLUSTERED INDEX IX_SavedHotels_UserId ON SavedHotels(UserId);
+
+IF NOT EXISTS (SELECT * FROM sys.indexes WHERE name = 'IX_Hotels_Category')
+    CREATE NONCLUSTERED INDEX IX_Hotels_Category ON Hotels(Category);
+GO
+
+-- =========================================================================
+-- INITIAL SEED DATA
+-- =========================================================================
+
+-- Demo Users & Admin
+IF NOT EXISTS (SELECT 1 FROM Users WHERE Email = 'j@gmail.com')
+BEGIN
+    INSERT INTO Users (FullName, Email, Password, Mobile, Location, Status)
+    VALUES ('Arjun Sharma', 'j@gmail.com', 'password123', '+91 98765 43210', 'India', 'Active');
+END;
+
+IF NOT EXISTS (SELECT 1 FROM Admins WHERE Email = 'admin@yatrik.in')
+BEGIN
+    INSERT INTO Admins (FullName, Email, Password, Phone, Location)
+    VALUES ('Admin User', 'admin@yatrik.in', 'admin123', '+91 98000 00001', 'Mumbai, Maharashtra');
+END;
+
+-- Demo Hotels
+IF NOT EXISTS (SELECT 1 FROM Hotels)
+BEGIN
+    INSERT INTO Hotels (Name, Category, City, State, Location, Price, Rating, ReviewsCount, ImageUrl, IsFullyBooked)
+    VALUES 
+    ('Haveli by the Lake', 'Heritage', 'Udaipur', 'Rajasthan', 'Udaipur, Rajasthan', 8500.00, 4.9, 204, 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', 0),
+    ('Rann Desert Camp', 'Heritage', 'Bhuj', 'Gujarat', 'Bhuj, Gujarat', 12000.00, 4.9, 112, 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=600&q=80', 0),
+    ('Royal Sands Goa', 'Beach Resort', 'Calangute', 'Goa', 'Calangute, Goa', 6800.00, 4.6, 312, 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80', 0),
+    ('Spice Garden Resort', 'Resort', 'Munnar', 'Kerala', 'Munnar, Kerala', 5200.00, 4.7, 196, 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=600&q=80', 0),
+    ('Jaipur Palace View', 'Heritage', 'Jaipur', 'Rajasthan', 'Jaipur, Rajasthan', 7200.00, 4.8, 178, 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80', 1),
+    ('Himalayan Nest', 'Mountain Lodge', 'Manali', 'Himachal Pradesh', 'Manali, Himachal Pradesh', 4500.00, 4.8, 143, 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80', 0),
+    ('Marina Heritage Mumbai', 'City Hotel', 'Colaba', 'Maharashtra', 'Colaba, Maharashtra', 9800.00, 4.7, 209, 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=600&q=80', 0),
+    ('Backwater Villa', 'Resort', 'Alleppey', 'Kerala', 'Alleppey, Kerala', 7500.00, 4.8, 187, 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80', 0);
+END;
+GO

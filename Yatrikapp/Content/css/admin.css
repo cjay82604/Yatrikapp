@@ -1,4 +1,4 @@
-﻿/* ==========================================================
+/* ==========================================================
    YATRIK - ADMIN LOGIN & PORTAL STYLES
    ========================================================== */
 .yt-admin-page-body {
@@ -106,11 +106,12 @@
     margin-bottom: 6px;
 }
 
-.yt-admin-title {
+.yt-admin-title,
+.yt-admin-box .yt-admin-title {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 1.85rem;
     font-weight: 700;
-    color: #FAF7F2;
+    color: #FAF7F2 !important;
     margin: 0 0 6px 0;
 }
 
@@ -686,7 +687,7 @@
     margin-bottom: 24px;
 }
 
-.yt-admin-title {
+.yt-admin-hotels-header .yt-admin-title {
     font-family: 'Playfair Display', Georgia, serif;
     font-size: 1.85rem;
     font-weight: 700;

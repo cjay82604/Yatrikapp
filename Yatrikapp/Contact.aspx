@@ -29,8 +29,8 @@
                             </svg>
                         </div>
                         <div class="yt-contact-card-title">Call us</div>
-                        <div class="yt-contact-card-val">+91 1800 202 0101</div>
-                        <div class="yt-contact-card-sub">Mon–Sat, 9 am – 7 pm IST</div>
+                        <div class="yt-contact-card-val">+91 98000 00001</div>
+                        <div class="yt-contact-card-sub">Mon-Sat, 9 am - 7 pm IST</div>
                     </div>
 
                     <!-- 2. Email Us Card -->
@@ -57,7 +57,7 @@
                         <div class="yt-contact-card-title">Office</div>
                         <div class="yt-contact-card-val">Yatrik India Pvt Ltd</div>
                         <div class="yt-contact-card-sub">12th Floor, Platina Building</div>
-                        <div class="yt-contact-card-sub">Bandra Kurla Complex, Mumbai – 400051</div>
+                        <div class="yt-contact-card-sub">Bandra Kurla Complex, Mumbai - 400051</div>
                     </div>
 
                     <!-- 4. Follow Us Card -->
@@ -84,18 +84,18 @@
                         <div class="yt-contact-row">
                             <div class="yt-contact-group">
                                 <label class="yt-contact-label">Full name <span class="yt-req">*</span></label>
-                                <asp:TextBox ID="txtName" runat="server" CssClass="yt-contact-input" placeholder="Arjun Sharma" />
+                                <asp:TextBox ID="txtName" runat="server" CssClass="yt-contact-input" placeholder="Full Name" />
                             </div>
                             <div class="yt-contact-group">
                                 <label class="yt-contact-label">Email <span class="yt-req">*</span></label>
-                                <asp:TextBox ID="txtEmail" runat="server" CssClass="yt-contact-input" placeholder="you@example.com" TextMode="Email" />
+                                <asp:TextBox ID="txtEmail" runat="server" CssClass="yt-contact-input" placeholder="Email Id" TextMode="Email" />
                             </div>
                         </div>
 
                         <div class="yt-contact-row">
                             <div class="yt-contact-group">
                                 <label class="yt-contact-label">Phone (optional)</label>
-                                <asp:TextBox ID="txtPhone" runat="server" CssClass="yt-contact-input" placeholder="+91 98765 43210" />
+                                <asp:TextBox ID="txtPhone" runat="server" CssClass="yt-contact-input" placeholder="Mobile Number" />
                             </div>
                             <div class="yt-contact-group">
                                 <label class="yt-contact-label">Subject</label>

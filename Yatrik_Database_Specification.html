@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Yatrik - Database Design & Architecture Specification</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 14mm 16mm 14mm;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 11pt;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+  }
+  .doc-header {
+    border-bottom: 3px solid #2563eb;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .doc-title-block h1 {
+    font-size: 24pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 6px 0;
+    letter-spacing: -0.5px;
+  }
+  .doc-title-block h1 span {
+    color: #2563eb;
+  }
+  .doc-subtitle {
+    font-size: 12pt;
+    color: #64748b;
+    font-weight: 500;
+    margin: 0;
+  }
+  .doc-meta {
+    text-align: right;
+    font-size: 9pt;
+    color: #64748b;
+    line-height: 1.4;
+  }
+  .badge-app {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 8.5pt;
+    border: 1px solid #bfdbfe;
+    margin-bottom: 4px;
+  }
+  h2 {
+    font-size: 15pt;
+    color: #0f172a;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 6px;
+    margin: 22px 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #2563eb;
+    color: white;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 10pt;
+    font-weight: 700;
+  }
+  h3 {
+    font-size: 12pt;
+    color: #1e293b;
+    margin: 16px 0 8px 0;
+  }
+  p {
+    margin: 0 0 10px 0;
+    color: #334155;
+  }
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    padding: 12px 14px;
+    border-radius: 6px;
+    margin: 12px 0;
+    font-size: 10pt;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0 20px 0;
+  }
+  .stat-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-number {
+    font-size: 18pt;
+    font-weight: 800;
+    color: #2563eb;
+  }
+  .stat-label {
+    font-size: 8.5pt;
+    color: #64748b;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 18px 0;
+    font-size: 9.5pt;
+  }
+  th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    text-align: left;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    font-size: 9pt;
+  }
+  td {
+    padding: 6px 10px;
+    border: 1px solid #e2e8f0;
+    vertical-align: middle;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .pk {
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 3px;
+    border: 1px solid #fde68a;
+  }
+  .fk {
+    background: #e0e7ff;
+    color: #3730a3;
+    font-size: 7.5pt;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 3px;
+    border: 1px solid #c7d2fe;
+  }
+  .nn {
+    color: #dc2626;
+    font-weight: bold;
+    font-size: 8.5pt;
+  }
+  .type {
+    font-family: "Cascadia Code", Consolas, Menlo, monospace;
+    color: #0369a1;
+    font-size: 8.5pt;
+  }
+  .er-container {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+    margin: 14px 0;
+  }
+  .er-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .er-card {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    overflow: hidden;
+  }
+  .er-header {
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 9pt;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .er-header.admin { background: #475569; }
+  .er-header.hotel { background: #1e3a8a; }
+  .er-header.booking { background: #065f46; }
+  .er-header.review { background: #92400e; }
+  .er-header.save { background: #7c2d12; }
+  .er-header.msg { background: #581c87; }
+  .er-body {
+    padding: 6px 10px;
+    font-size: 8pt;
+    line-height: 1.45;
+    font-family: "Cascadia Code", Consolas, monospace;
+  }
+  .rel-item {
+    padding: 5px 8px;
+    background: #ffffff;
+    border-left: 3px solid #2563eb;
+    margin-bottom: 6px;
+    font-size: 9pt;
+    border-radius: 0 4px 4px 0;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-family: "Cascadia Code", Consolas, Monaco, monospace;
+    font-size: 8pt;
+    line-height: 1.35;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-break: break-all;
+    margin: 8px 0 14px 0;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .avoid-break {
+    page-break-inside: avoid;
+  }
+  .footer {
+    margin-top: 24px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8pt;
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+
+  <!-- PAGE 1: TITLE & EXECUTIVE SUMMARY -->
+  <div class="doc-header">
+    <div class="doc-title-block">
+      <span class="badge-app">ASP.NET Web Forms &bull; SQL Server</span>
+      <h1>Yatrik<span>App</span> Database Specification</h1>
+      <p class="doc-subtitle">Relational Database Architecture, Data Dictionary & DDL Schema</p>
+    </div>
+    <div class="doc-meta">
+      <strong>Project:</strong> Yatrik Tourism & Hotel Booking<br>
+      <strong>Target RDBMS:</strong> Microsoft SQL Server (LocalDB / Express / Enterprise)<br>
+      <strong>Version:</strong> 1.0 (Production Blueprint)<br>
+      <strong>Generated:</strong> October 2026
+    </div>
+  </div>
+
+  <h2><span class="num">1</span> Executive Summary: Database Overview</h2>
+  <p>
+    The <strong>Yatrik</strong> web application provides an online accommodation discovery, room reservation, and travel curation experience. 
+    To transition from the current in-memory store classes (<code>UserStore</code>, <code>HotelStore</code>, <code>TripStore</code>, <code>ReviewStore</code>, <code>AdminStore</code>) to a fully persistent, scalable database, exactly <strong>7 relational tables</strong> are required.
+  </p>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">7</div>
+      <div class="stat-label">Total Tables</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">3NF</div>
+      <div class="stat-label">Normalization Level</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">8</div>
+      <div class="stat-label">Foreign Key Constraints</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">100%</div>
+      <div class="stat-label">UI Module Coverage</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Key Architecture Principle:</strong> The database design follows 3rd Normal Form (3NF) to eliminate data redundancy while maintaining referential integrity (cascading deletes on wishlists/reviews, user-set-null policies on historical bookings so business financial records remain intact if an account is closed).
+  </div>
+
+  <h2><span class="num">2</span> High-Level Table Catalog</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 5%;">#</th>
+        <th style="width: 20%;">Table Name</th>
+        <th style="width: 15%;">Primary Key</th>
+        <th style="width: 35%;">Purpose / Business Function</th>
+        <th style="width: 25%;">Corresponding Pages</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td><strong><code>Users</code></strong></td>
+        <td><code>UserId</code> (Identity)</td>
+        <td>Stores customer credentials, profiles, contact info, and status.</td>
+        <td>Register, Login, Profile, AdminUsers</td>
+      </tr>
+      <tr>
+        <td><strong>2</strong></td>
+        <td><strong><code>Admins</code></strong></td>
+        <td><code>AdminId</code> (Identity)</td>
+        <td>Dedicated credentials and profile attributes for site administrators.</td>
+        <td>Admin, AdminDashboard, AdminProfile</td>
+      </tr>
+      <tr>
+        <td><strong>3</strong></td>
+        <td><strong><code>Hotels</code></strong></td>
+        <td><code>HotelId</code> (Identity)</td>
+        <td>Properties, locations, categories, pricing, ratings, and media links.</td>
+        <td>Hotels, HotelDetails, AdminHotels</td>
+      </tr>
+      <tr>
+        <td><strong>4</strong></td>
+        <td><strong><code>Bookings</code></strong></td>
+        <td><code>BookingId</code> (Varchar)</td>
+        <td>Reservation records, date ranges, guests, room counts, costs, and statuses.</td>
+        <td>Booking, Confirmation, MyTrips, AdminBookings</td>
+      </tr>
+      <tr>
+        <td><strong>5</strong></td>
+        <td><strong><code>Reviews</code></strong></td>
+        <td><code>ReviewId</code> (Identity)</td>
+        <td>Property ratings, visitor comments, helpful counters, and admin approval.</td>
+        <td>Reviews, AdminReviews, HotelDetails</td>
+      </tr>
+      <tr>
+        <td><strong>6</strong></td>
+        <td><strong><code>SavedHotels</code></strong></td>
+        <td><code>SavedId</code> (Identity)</td>
+        <td>User bookmark/wishlist junction linking Users to their favorite hotels.</td>
+        <td>Saved, Hotels, HotelDetails</td>
+      </tr>
+      <tr>
+        <td><strong>7</strong></td>
+        <td><strong><code>ContactMessages</code></strong></td>
+        <td><code>MessageId</code> (Identity)</td>
+        <td>Customer inquiries, feedback messages, and support submissions.</td>
+        <td>Contact, AdminDashboard</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- PAGE BREAK FOR DETAILED SCHEMA -->
+  <div class="page-break"></div>
+
+  <h2><span class="num">3</span> Detailed Data Dictionary & Schema</h2>
+
+  <!-- TABLE 1: USERS -->
+  <div class="avoid-break">
+    <h3>3.1 Table: <code>Users</code></h3>
+    <p>Stores customer credentials and profile information managed in <code>UserStore.cs</code> and <code>Profile.aspx</code>.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Type & Length</th>
+          <th>Nullable</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>UserId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="pk">PK</span>, IDENTITY(1,1)</td>
+          <td>Unique auto-incrementing user identifier.</td>
+        </tr>
+        <tr>
+          <td><strong><code>FullName</code></strong></td>
+          <td><span class="type">NVARCHAR(100)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Full name of the guest (e.g. 'Arjun Sharma').</td>
+        </tr>
+        <tr>
+          <td><strong><code>Email</code></strong></td>
+          <td><span class="type">NVARCHAR(150)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>UNIQUE</td>
+          <td>Email address used for sign-in and notifications.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Password</code></strong></td>
+          <td><span class="type">NVARCHAR(255)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Hashed or plain password for login authentication.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Mobile</code></strong></td>
+          <td><span class="type">NVARCHAR(20)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Phone contact number (e.g. '+91 98765 43210').</td>
+        </tr>
+        <tr>
+          <td><strong><code>Location</code></strong></td>
+          <td><span class="type">NVARCHAR(100)</span></td>
+          <td>YES</td>
+          <td>DEFAULT 'India'</td>
+          <td>City/Country from profile (e.g. 'Mumbai, Maharashtra').</td>
+        </tr>
+        <tr>
+          <td><strong><code>Status</code></strong></td>
+          <td><span class="type">NVARCHAR(20)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 'Active'</td>
+          <td>Account state: 'Active' or 'Inactive'.</td>
+        </tr>
+        <tr>
+          <td><strong><code>CreatedAt</code></strong></td>
+          <td><span class="type">DATETIME</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT GETDATE()</td>
+          <td>Timestamp when account was created.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE 2: ADMINS -->
+  <div class="avoid-break">
+    <h3>3.2 Table: <code>Admins</code></h3>
+    <p>Provides isolated authentication for administrative operators of the portal.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Type & Length</th>
+          <th>Nullable</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>AdminId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="pk">PK</span>, IDENTITY(1,1)</td>
+          <td>Admin identifier.</td>
+        </tr>
+        <tr>
+          <td><strong><code>FullName</code></strong></td>
+          <td><span class="type">NVARCHAR(100)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Name of the administrator.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Email</code></strong></td>
+          <td><span class="type">NVARCHAR(150)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>UNIQUE</td>
+          <td>Admin login email (e.g. 'admin@yatrik.in').</td>
+        </tr>
+        <tr>
+          <td><strong><code>Password</code></strong></td>
+          <td><span class="type">NVARCHAR(255)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Admin credential password.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Phone</code></strong></td>
+          <td><span class="type">NVARCHAR(20)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Contact number of the admin.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Location</code></strong></td>
+          <td><span class="type">NVARCHAR(100)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Office / City location.</td>
+        </tr>
+        <tr>
+          <td><strong><code>CreatedAt</code></strong></td>
+          <td><span class="type">DATETIME</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT GETDATE()</td>
+          <td>Timestamp of account creation.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE 3: HOTELS -->
+  <div class="avoid-break">
+    <h3>3.3 Table: <code>Hotels</code></h3>
+    <p>Houses properties cataloged across India with pricing, ratings, and booking availability.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Type & Length</th>
+          <th>Nullable</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>HotelId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="pk">PK</span>, IDENTITY(1,1)</td>
+          <td>Unique hotel primary key.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Name</code></strong></td>
+          <td><span class="type">NVARCHAR(150)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Hotel name (e.g. 'Haveli by the Lake').</td>
+        </tr>
+        <tr>
+          <td><strong><code>Category</code></strong></td>
+          <td><span class="type">NVARCHAR(50)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Property theme ('Heritage', 'Resort', 'City Hotel', etc.).</td>
+        </tr>
+        <tr>
+          <td><strong><code>City</code></strong></td>
+          <td><span class="type">NVARCHAR(100)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>City name (e.g. 'Udaipur', 'Bhuj', 'Calangute').</td>
+        </tr>
+        <tr>
+          <td><strong><code>State</code></strong></td>
+          <td><span class="type">NVARCHAR(100)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>State name (e.g. 'Rajasthan', 'Gujarat', 'Goa').</td>
+        </tr>
+        <tr>
+          <td><strong><code>Location</code></strong></td>
+          <td><span class="type">NVARCHAR(200)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Formatted display string: 'City, State'.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Description</code></strong></td>
+          <td><span class="type">NVARCHAR(MAX)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Long-form hotel overview displayed in HotelDetails.aspx.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Price</code></strong></td>
+          <td><span class="type">DECIMAL(18,2)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Base rate per night (e.g. 8500.00).</td>
+        </tr>
+        <tr>
+          <td><strong><code>Rating</code></strong></td>
+          <td><span class="type">DECIMAL(2,1)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 4.5</td>
+          <td>Average rating score (e.g. 4.9).</td>
+        </tr>
+        <tr>
+          <td><strong><code>ReviewsCount</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 0</td>
+          <td>Total number of completed guest reviews.</td>
+        </tr>
+        <tr>
+          <td><strong><code>ImageUrl</code></strong></td>
+          <td><span class="type">NVARCHAR(500)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Main hero image URL.</td>
+        </tr>
+        <tr>
+          <td><strong><code>IsFullyBooked</code></strong></td>
+          <td><span class="type">BIT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 0</td>
+          <td>1 = Sold Out / Unavailable, 0 = Available.</td>
+        </tr>
+        <tr>
+          <td><strong><code>CreatedAt</code></strong></td>
+          <td><span class="type">DATETIME</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT GETDATE()</td>
+          <td>Creation timestamp.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGE BREAK FOR BOOKINGS & REVIEWS -->
+  <div class="page-break"></div>
+
+  <!-- TABLE 4: BOOKINGS -->
+  <div class="avoid-break">
+    <h3>3.4 Table: <code>Bookings</code> (Trips)</h3>
+    <p>Records all reservations made by users or guest travelers.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Type & Length</th>
+          <th>Nullable</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>BookingId</code></strong></td>
+          <td><span class="type">NVARCHAR(20)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="pk">PK</span></td>
+          <td>Unique tracking code (e.g. 'YT-7470', 'YT-0041').</td>
+        </tr>
+        <tr>
+          <td><strong><code>UserId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td>YES</td>
+          <td><span class="fk">FK</span> -> Users(UserId)</td>
+          <td>Account ID who booked (nullable for guest bookings).</td>
+        </tr>
+        <tr>
+          <td><strong><code>HotelId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="fk">FK</span> -> Hotels(HotelId)</td>
+          <td>Reserved hotel identifier.</td>
+        </tr>
+        <tr>
+          <td><strong><code>GuestName</code></strong></td>
+          <td><span class="type">NVARCHAR(100)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Lead guest name (e.g. 'Arjun Sharma').</td>
+        </tr>
+        <tr>
+          <td><strong><code>GuestEmail</code></strong></td>
+          <td><span class="type">NVARCHAR(150)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Confirmation email destination.</td>
+        </tr>
+        <tr>
+          <td><strong><code>GuestPhone</code></strong></td>
+          <td><span class="type">NVARCHAR(20)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Emergency contact phone.</td>
+        </tr>
+        <tr>
+          <td><strong><code>CheckInDate</code></strong></td>
+          <td><span class="type">DATE</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Arrival date (YYYY-MM-DD).</td>
+        </tr>
+        <tr>
+          <td><strong><code>CheckOutDate</code></strong></td>
+          <td><span class="type">DATE</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Departure date (YYYY-MM-DD).</td>
+        </tr>
+        <tr>
+          <td><strong><code>Nights</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Duration in days.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Guests</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 1</td>
+          <td>Number of guests traveling.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Rooms</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 1</td>
+          <td>Number of rooms reserved.</td>
+        </tr>
+        <tr>
+          <td><strong><code>BaseRate</code></strong></td>
+          <td><span class="type">DECIMAL(18,2)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Price per night at time of booking.</td>
+        </tr>
+        <tr>
+          <td><strong><code>SubTotal</code></strong></td>
+          <td><span class="type">DECIMAL(18,2)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>BaseRate &times; Nights &times; Rooms.</td>
+        </tr>
+        <tr>
+          <td><strong><code>TaxAmount</code></strong></td>
+          <td><span class="type">DECIMAL(18,2)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>GST / Taxes (12% to 18%).</td>
+        </tr>
+        <tr>
+          <td><strong><code>TotalAmount</code></strong></td>
+          <td><span class="type">DECIMAL(18,2)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Grand final invoice total.</td>
+        </tr>
+        <tr>
+          <td><strong><code>PaymentMethod</code></strong></td>
+          <td><span class="type">NVARCHAR(50)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 'Pay at hotel'</td>
+          <td>'Pay at hotel', 'Paid online', 'Refunded'.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Status</code></strong></td>
+          <td><span class="type">NVARCHAR(30)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 'Confirmed'</td>
+          <td>'Upcoming', 'Confirmed', 'Pending', 'Past', 'Cancelled'.</td>
+        </tr>
+        <tr>
+          <td><strong><code>BookingDate</code></strong></td>
+          <td><span class="type">DATETIME</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT GETDATE()</td>
+          <td>System timestamp when order was placed.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE 5: REVIEWS -->
+  <div class="avoid-break">
+    <h3>3.5 Table: <code>Reviews</code></h3>
+    <p>Stores customer opinions and moderation workflow records.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Type & Length</th>
+          <th>Nullable</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>ReviewId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="pk">PK</span>, IDENTITY(1,1)</td>
+          <td>Review primary key.</td>
+        </tr>
+        <tr>
+          <td><strong><code>HotelId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="fk">FK</span> -> Hotels(HotelId)</td>
+          <td>Hotel evaluated by the guest.</td>
+        </tr>
+        <tr>
+          <td><strong><code>UserId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td>YES</td>
+          <td><span class="fk">FK</span> -> Users(UserId)</td>
+          <td>Author's user ID (if registered).</td>
+        </tr>
+        <tr>
+          <td><strong><code>GuestName</code></strong></td>
+          <td><span class="type">NVARCHAR(100)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Display author name (e.g. 'Priya Sharma').</td>
+        </tr>
+        <tr>
+          <td><strong><code>GuestEmail</code></strong></td>
+          <td><span class="type">NVARCHAR(150)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Email of reviewer.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Rating</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>CHECK (1 to 5)</td>
+          <td>Star rating scale from 1 to 5.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Comment</code></strong></td>
+          <td><span class="type">NVARCHAR(MAX)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Full review text description.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Status</code></strong></td>
+          <td><span class="type">NVARCHAR(20)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 'Published'</td>
+          <td>'Published', 'Pending', 'Flagged'.</td>
+        </tr>
+        <tr>
+          <td><strong><code>HelpfulCount</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT 0</td>
+          <td>Number of users who marked review helpful.</td>
+        </tr>
+        <tr>
+          <td><strong><code>ReviewDate</code></strong></td>
+          <td><span class="type">DATETIME</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT GETDATE()</td>
+          <td>Submission timestamp.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TABLE 6: SAVED HOTELS -->
+  <div class="avoid-break">
+    <h3>3.6 Table: <code>SavedHotels</code> (Wishlist)</h3>
+    <p>Many-to-Many junction table for wishlisted hotels.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Type & Length</th>
+          <th>Nullable</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>SavedId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="pk">PK</span>, IDENTITY(1,1)</td>
+          <td>Record identifier.</td>
+        </tr>
+        <tr>
+          <td><strong><code>UserId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="fk">FK</span> -> Users(UserId)</td>
+          <td>User who saved the hotel.</td>
+        </tr>
+        <tr>
+          <td><strong><code>HotelId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="fk">FK</span> -> Hotels(HotelId)</td>
+          <td>Hotel that was saved.</td>
+        </tr>
+        <tr>
+          <td><strong><code>SavedAt</code></strong></td>
+          <td><span class="type">DATETIME</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT GETDATE()</td>
+          <td>Timestamp when item was bookmarked.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p><em>Constraint: <code>UNIQUE(UserId, HotelId)</code> prevents duplicate wishlist entries.</em></p>
+  </div>
+
+  <!-- TABLE 7: CONTACT MESSAGES -->
+  <div class="avoid-break">
+    <h3>3.7 Table: <code>ContactMessages</code></h3>
+    <p>Customer contact form messages submitted via <code>Contact.aspx</code>.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Column</th>
+          <th>Type & Length</th>
+          <th>Nullable</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong><code>MessageId</code></strong></td>
+          <td><span class="type">INT</span></td>
+          <td><span class="nn">NO</span></td>
+          <td><span class="pk">PK</span>, IDENTITY(1,1)</td>
+          <td>Inquiry record identifier.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Name</code></strong></td>
+          <td><span class="type">NVARCHAR(100)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Inquirer's full name.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Email</code></strong></td>
+          <td><span class="type">NVARCHAR(150)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Reply email address.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Phone</code></strong></td>
+          <td><span class="type">NVARCHAR(20)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Optional phone number.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Subject</code></strong></td>
+          <td><span class="type">NVARCHAR(150)</span></td>
+          <td>YES</td>
+          <td>-</td>
+          <td>Inquiry topic / reason.</td>
+        </tr>
+        <tr>
+          <td><strong><code>Message</code></strong></td>
+          <td><span class="type">NVARCHAR(MAX)</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>-</td>
+          <td>Full content of the message.</td>
+        </tr>
+        <tr>
+          <td><strong><code>SubmittedAt</code></strong></td>
+          <td><span class="type">DATETIME</span></td>
+          <td><span class="nn">NO</span></td>
+          <td>DEFAULT GETDATE()</td>
+          <td>Submission timestamp.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PAGE BREAK FOR ER DIAGRAM & SQL -->
+  <div class="page-break"></div>
+
+  <h2><span class="num">4</span> Entity-Relationship (ER) Architecture</h2>
+  <div class="er-container">
+    <div class="er-grid">
+      <!-- Users Card -->
+      <div class="er-card">
+        <div class="er-header">Users (Parent)</div>
+        <div class="er-body">
+          PK: UserId (INT)<br>
+          FullName, Email, Mobile<br>
+          Password, Location, Status
+        </div>
+      </div>
+      <!-- Hotels Card -->
+      <div class="er-card">
+        <div class="er-header hotel">Hotels (Parent)</div>
+        <div class="er-body">
+          PK: HotelId (INT)<br>
+          Name, Category, City, State<br>
+          Price, Rating, IsFullyBooked
+        </div>
+      </div>
+      <!-- Admins Card -->
+      <div class="er-card">
+        <div class="er-header admin">Admins (Independent)</div>
+        <div class="er-body">
+          PK: AdminId (INT)<br>
+          FullName, Email, Password<br>
+          Phone, Location
+        </div>
+      </div>
+      <!-- Bookings Card -->
+      <div class="er-card">
+        <div class="er-header booking">Bookings (Child)</div>
+        <div class="er-body">
+          PK: BookingId (NVARCHAR)<br>
+          FK: UserId -> Users<br>
+          FK: HotelId -> Hotels<br>
+          CheckIn, CheckOut, Amount
+        </div>
+      </div>
+      <!-- Reviews Card -->
+      <div class="er-card">
+        <div class="er-header review">Reviews (Child)</div>
+        <div class="er-body">
+          PK: ReviewId (INT)<br>
+          FK: HotelId -> Hotels<br>
+          FK: UserId -> Users<br>
+          Rating (1-5), Comment, Status
+        </div>
+      </div>
+      <!-- SavedHotels Card -->
+      <div class="er-card">
+        <div class="er-header save">SavedHotels (Junction)</div>
+        <div class="er-body">
+          PK: SavedId (INT)<br>
+          FK: UserId -> Users<br>
+          FK: HotelId -> Hotels<br>
+          UNIQUE(UserId, HotelId)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Key Relationship Definitions</h3>
+  <div class="rel-item">
+    <strong>1. Users &rarr; Bookings (1 : N):</strong> One user can place multiple hotel reservations over time. If a user profile is deleted, historical booking financial records are preserved with <code>ON DELETE SET NULL</code>.
+  </div>
+  <div class="rel-item">
+    <strong>2. Hotels &rarr; Bookings (1 : N):</strong> A single hotel can have multiple bookings across varying date ranges.
+  </div>
+  <div class="rel-item">
+    <strong>3. Hotels &rarr; Reviews (1 : N):</strong> Multiple guests can write reviews for the same hotel property.
+  </div>
+  <div class="rel-item">
+    <strong>4. Users &larr;&rarr; Hotels via SavedHotels (M : N):</strong> Many users can save multiple properties to their personalized wishlist.
+  </div>
+
+  <h2><span class="num">5</span> Complete SQL Server DDL Script</h2>
+  <p>Copy and run this script in SQL Server Management Studio (SSMS) or Visual Studio SQL Server Object Explorer to create the database and tables:</p>
+
+<pre>-- =========================================================================
+-- DATABASE CREATION SCRIPT FOR YATRIK HOTEL RESERVATION SYSTEM
+-- =========================================================================
+IF NOT EXISTS (SELECT * FROM sys.databases WHERE name = 'YatrikDB')
+BEGIN
+    CREATE DATABASE YatrikDB;
+END
+GO
+
+USE YatrikDB;
+GO
+
+-- 1. USERS TABLE
+IF OBJECT_ID('dbo.Users', 'U') IS NULL
+BEGIN
+    CREATE TABLE Users (
+        UserId INT IDENTITY(1,1) PRIMARY KEY,
+        FullName NVARCHAR(100) NOT NULL,
+        Email NVARCHAR(150) UNIQUE NOT NULL,
+        Password NVARCHAR(255) NOT NULL,
+        Mobile NVARCHAR(20) NULL,
+        Location NVARCHAR(100) DEFAULT 'India',
+        Status NVARCHAR(20) DEFAULT 'Active',
+        CreatedAt DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 2. ADMINS TABLE
+IF OBJECT_ID('dbo.Admins', 'U') IS NULL
+BEGIN
+    CREATE TABLE Admins (
+        AdminId INT IDENTITY(1,1) PRIMARY KEY,
+        FullName NVARCHAR(100) NOT NULL,
+        Email NVARCHAR(150) UNIQUE NOT NULL,
+        Password NVARCHAR(255) NOT NULL,
+        Phone NVARCHAR(20) NULL,
+        Location NVARCHAR(100) NULL,
+        CreatedAt DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 3. HOTELS TABLE
+IF OBJECT_ID('dbo.Hotels', 'U') IS NULL
+BEGIN
+    CREATE TABLE Hotels (
+        HotelId INT IDENTITY(1,1) PRIMARY KEY,
+        Name NVARCHAR(150) NOT NULL,
+        Category NVARCHAR(50) NOT NULL,
+        City NVARCHAR(100) NOT NULL,
+        State NVARCHAR(100) NULL,
+        Location NVARCHAR(200) NULL,
+        Description NVARCHAR(MAX) NULL,
+        Price DECIMAL(18,2) NOT NULL,
+        Rating DECIMAL(2,1) DEFAULT 4.5,
+        ReviewsCount INT DEFAULT 0,
+        ImageUrl NVARCHAR(500) NULL,
+        IsFullyBooked BIT DEFAULT 0,
+        CreatedAt DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 4. BOOKINGS TABLE
+IF OBJECT_ID('dbo.Bookings', 'U') IS NULL
+BEGIN
+    CREATE TABLE Bookings (
+        BookingId NVARCHAR(20) PRIMARY KEY,
+        UserId INT NULL CONSTRAINT FK_Bookings_User FOREIGN KEY REFERENCES Users(UserId) ON DELETE SET NULL,
+        HotelId INT NOT NULL CONSTRAINT FK_Bookings_Hotel FOREIGN KEY REFERENCES Hotels(HotelId) ON DELETE CASCADE,
+        GuestName NVARCHAR(100) NOT NULL,
+        GuestEmail NVARCHAR(150) NOT NULL,
+        GuestPhone NVARCHAR(20) NULL,
+        CheckInDate DATE NOT NULL,
+        CheckOutDate DATE NOT NULL,
+        Nights INT NOT NULL,
+        Guests INT DEFAULT 1,
+        Rooms INT DEFAULT 1,
+        BaseRate DECIMAL(18,2) NOT NULL,
+        SubTotal DECIMAL(18,2) NOT NULL,
+        TaxAmount DECIMAL(18,2) NOT NULL,
+        TotalAmount DECIMAL(18,2) NOT NULL,
+        PaymentMethod NVARCHAR(50) DEFAULT 'Pay at hotel',
+        Status NVARCHAR(30) DEFAULT 'Confirmed',
+        BookingDate DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 5. REVIEWS TABLE
+IF OBJECT_ID('dbo.Reviews', 'U') IS NULL
+BEGIN
+    CREATE TABLE Reviews (
+        ReviewId INT IDENTITY(1,1) PRIMARY KEY,
+        HotelId INT NOT NULL CONSTRAINT FK_Reviews_Hotel FOREIGN KEY REFERENCES Hotels(HotelId) ON DELETE CASCADE,
+        UserId INT NULL CONSTRAINT FK_Reviews_User FOREIGN KEY REFERENCES Users(UserId) ON DELETE SET NULL,
+        GuestName NVARCHAR(100) NOT NULL,
+        GuestEmail NVARCHAR(150) NULL,
+        Rating INT CHECK (Rating >= 1 AND Rating <= 5),
+        Comment NVARCHAR(MAX) NOT NULL,
+        Status NVARCHAR(20) DEFAULT 'Published',
+        HelpfulCount INT DEFAULT 0,
+        ReviewDate DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- 6. SAVED HOTELS (WISHLIST)
+IF OBJECT_ID('dbo.SavedHotels', 'U') IS NULL
+BEGIN
+    CREATE TABLE SavedHotels (
+        SavedId INT IDENTITY(1,1) PRIMARY KEY,
+        UserId INT NOT NULL CONSTRAINT FK_Saved_User FOREIGN KEY REFERENCES Users(UserId) ON DELETE CASCADE,
+        HotelId INT NOT NULL CONSTRAINT FK_Saved_Hotel FOREIGN KEY REFERENCES Hotels(HotelId) ON DELETE CASCADE,
+        SavedAt DATETIME DEFAULT GETDATE(),
+        CONSTRAINT UQ_Saved_User_Hotel UNIQUE(UserId, HotelId)
+    );
+END;
+
+-- 7. CONTACT MESSAGES
+IF OBJECT_ID('dbo.ContactMessages', 'U') IS NULL
+BEGIN
+    CREATE TABLE ContactMessages (
+        MessageId INT IDENTITY(1,1) PRIMARY KEY,
+        Name NVARCHAR(100) NOT NULL,
+        Email NVARCHAR(150) NOT NULL,
+        Phone NVARCHAR(20) NULL,
+        Subject NVARCHAR(150) NULL,
+        Message NVARCHAR(MAX) NOT NULL,
+        SubmittedAt DATETIME DEFAULT GETDATE()
+    );
+END;
+
+-- RECOMMENDED PERFORMANCE INDEXES
+CREATE NONCLUSTERED INDEX IX_Bookings_UserId ON Bookings(UserId);
+CREATE NONCLUSTERED INDEX IX_Bookings_HotelId ON Bookings(HotelId);
+CREATE NONCLUSTERED INDEX IX_Reviews_HotelId ON Reviews(HotelId);
+CREATE NONCLUSTERED INDEX IX_SavedHotels_UserId ON SavedHotels(UserId);
+CREATE NONCLUSTERED INDEX IX_Hotels_Category ON Hotels(Category);
+GO</pre>
+
+  <!-- PAGE BREAK FOR SEED DATA & WEB.CONFIG -->
+  <div class="page-break"></div>
+
+  <h2><span class="num">6</span> Initial Seed Data Script</h2>
+  <p>Insert default demo records into the database matching the UI in your Web Forms project:</p>
+
+<pre>-- DEFAULT DEMO USER & ADMIN
+INSERT INTO Users (FullName, Email, Password, Mobile, Location, Status)
+VALUES ('Arjun Sharma', 'j@gmail.com', 'password123', '+91 98765 43210', 'Mumbai, Maharashtra', 'Active');
+
+INSERT INTO Admins (FullName, Email, Password, Phone, Location)
+VALUES ('Admin User', 'admin@yatrik.in', 'admin123', '+91 98000 00001', 'Mumbai, Maharashtra');
+
+-- SAMPLE HOTELS
+INSERT INTO Hotels (Name, Category, City, State, Location, Price, Rating, ReviewsCount, ImageUrl, IsFullyBooked)
+VALUES 
+('Haveli by the Lake', 'Heritage', 'Udaipur', 'Rajasthan', 'Udaipur, Rajasthan', 8500.00, 4.9, 204, 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80', 0),
+('Rann Desert Camp', 'Heritage', 'Bhuj', 'Gujarat', 'Bhuj, Gujarat', 12000.00, 4.9, 112, 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80', 0),
+('Royal Sands Goa', 'Beach Resort', 'Calangute', 'Goa', 'Calangute, Goa', 6800.00, 4.6, 312, 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80', 0),
+('Spice Garden Resort', 'Resort', 'Munnar', 'Kerala', 'Munnar, Kerala', 5200.00, 4.7, 196, 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80', 0),
+('Himalayan Nest', 'Mountain Lodge', 'Manali', 'Himachal Pradesh', 'Manali, Himachal Pradesh', 4500.00, 4.8, 143, 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80', 0);
+
+-- SAMPLE BOOKINGS
+INSERT INTO Bookings (BookingId, UserId, HotelId, GuestName, GuestEmail, GuestPhone, CheckInDate, CheckOutDate, Nights, Guests, Rooms, BaseRate, SubTotal, TaxAmount, TotalAmount, PaymentMethod, Status)
+VALUES
+('YT-7470', 1, 2, 'Arjun Sharma', 'j@gmail.com', '+91 98765 43210', '2026-09-29', '2026-09-30', 1, 2, 1, 12000.00, 12000.00, 1440.00, 13440.00, 'Pay at hotel', 'Confirmed'),
+('YT-0041', 1, 1, 'Arjun Sharma', 'j@gmail.com', '+91 98765 43210', '2026-08-15', '2026-08-19', 4, 2, 1, 8500.00, 34000.00, 3638.00, 34000.00, 'Paid online', 'Past');
+
+-- SAMPLE REVIEWS
+INSERT INTO Reviews (HotelId, UserId, GuestName, GuestEmail, Rating, Comment, Status)
+VALUES 
+(1, 1, 'Priya Sharma', 'priya.s@gmail.com', 5, 'Absolutely magical. The lake view, the staff, the heritage ambience — Yatrik made it all so easy to book. Will stay again!', 'Published'),
+(3, 1, 'Rahul Mehta', 'rahul.m@gmail.com', 4, 'Great beach resort. Clean rooms and fantastic seafood.', 'Published');
+GO</pre>
+
+  <h2><span class="num">7</span> ASP.NET <code>Web.config</code> Connection Setup</h2>
+  <p>To connect your ASP.NET Web Forms project to this database, add the connection string in your <code>Web.config</code> under <code>&lt;configuration&gt;</code>:</p>
+
+<pre>&lt;connectionStrings&gt;
+  &lt;add name="YatrikDBConnection" 
+       connectionString="Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=YatrikDB;Integrated Security=True;Connect Timeout=30;" 
+       providerName="System.Data.SqlClient" /&gt;
+&lt;/connectionStrings&gt;</pre>
+
+  <div class="footer">
+    <span>Yatrik Hotel Reservation System &bull; Database Technical Documentation</span>
+    <span>Page 4 of 4 &bull; Confidential & Proprietary</span>
+  </div>
+
+</body>
+</html>

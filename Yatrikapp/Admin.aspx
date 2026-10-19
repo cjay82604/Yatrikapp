@@ -35,7 +35,7 @@
 
                 <!-- Eyebrow & Title -->
                 <div class="yt-admin-eyebrow">ADMIN PORTAL</div>
-                <h1 class="yt-admin-title">Admin Sign In</h1>
+                <h1 class="yt-admin-title" style="color: #FAF7F2;">Admin Sign In</h1>
                 <div class="yt-admin-subtitle">Yatrik hotel management system</div>
 
                 <!-- Card Box -->

@@ -50,7 +50,7 @@
                 <!-- 1. FULL NAME -->
                 <div class="yt-form-group">
                     <label class="yt-form-label">Full name <span class="yt-req">*</span></label>
-                    <asp:TextBox ID="txtFullName" runat="server" CssClass="yt-input-pill" Placeholder="Full name" MaxLength="60" />
+                    <asp:TextBox ID="txtFullName" runat="server" CssClass="yt-input-pill" Placeholder="Arjun Sharma" MaxLength="60" />
                     <asp:RequiredFieldValidator ID="rfvFullName" runat="server" 
                         ControlToValidate="txtFullName" 
                         ValidationGroup="RegisterGroup" 
@@ -62,7 +62,7 @@
                 <!-- 2. EMAIL ADDRESS -->
                 <div class="yt-form-group">
                     <label class="yt-form-label">Email address <span class="yt-req">*</span></label>
-                    <asp:TextBox ID="txtEmail" runat="server" CssClass="yt-input-pill" Placeholder="Email" TextMode="Email" MaxLength="100" />
+                    <asp:TextBox ID="txtEmail" runat="server" CssClass="yt-input-pill" Placeholder="you@example.com" TextMode="Email" MaxLength="100" />
                     <asp:RequiredFieldValidator ID="rfvEmail" runat="server" 
                         ControlToValidate="txtEmail" 
                         ValidationGroup="RegisterGroup" 
@@ -81,7 +81,7 @@
                 <!-- 3. MOBILE NUMBER -->
                 <div class="yt-form-group">
                     <label class="yt-form-label">Mobile number <span class="yt-req">*</span></label>
-                    <asp:TextBox ID="txtMobile" runat="server" CssClass="yt-input-pill" Placeholder="Mobile number" MaxLength="16" />
+                    <asp:TextBox ID="txtMobile" runat="server" CssClass="yt-input-pill" Placeholder="+91 98765 43210" MaxLength="16" />
                     <asp:RequiredFieldValidator ID="rfvMobile" runat="server" 
                         ControlToValidate="txtMobile" 
                         ValidationGroup="RegisterGroup" 

@@ -9,15 +9,17 @@ namespace Yatrikapp
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            Title = "Admin Sign In";
+
+            // If user explicitly logs out or visits sign-in page
+            if (Request.QueryString["logout"] != null || Request.QueryString["signout"] != null)
+            {
+                Session["IsAdmin"] = null;
+                Session["AdminEmail"] = null;
+            }
+
             if (!IsPostBack)
             {
-                // If already signed in as admin, go straight to Dashboard
-                if (Session["IsAdmin"] != null && (bool)Session["IsAdmin"])
-                {
-                    Response.Redirect("~/AdminDashboard.aspx");
-                    return;
-                }
-
                 lblError.Visible = false;
                 if (string.IsNullOrEmpty(txtEmail.Text))
                 {

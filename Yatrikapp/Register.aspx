@@ -8,11 +8,6 @@
     <title>Create account - Yatrik</title>
     <link href="~/Content/Site.css" rel="stylesheet" type="text/css" />
     <script type="text/javascript">
-        // Client-side validation for Terms checkbox
-        function validateTerms(source, args) {
-            var chk = document.getElementById('<%= chkTerms.ClientID %>');
-            args.IsValid = chk && chk.checked;
-        }
     </script>
 </head>
 <body>
@@ -135,29 +130,14 @@
                         Display="Dynamic" />
                 </div>
 
-                <!-- 6. TERMS CHECKBOX -->
-                <div class="yt-terms-group">
-                    <asp:CheckBox ID="chkTerms" runat="server" />
-                    <span>
-                        I agree to Yatrik's <a href="#" class="yt-link-accent">Terms</a> and <a href="#" class="yt-link-accent">Privacy Policy</a>
-                    </span>
-                </div>
-                <asp:CustomValidator ID="cvTerms" runat="server" 
-                    ClientValidationFunction="validateTerms" 
-                    OnServerValidate="cvTerms_ServerValidate" 
-                    ValidationGroup="RegisterGroup" 
-                    ErrorMessage="You must agree to the Terms and Privacy Policy" 
-                    CssClass="yt-val-error" 
-                    Display="Dynamic" />
-
-                <!-- 7. SUBMIT BUTTON -->
+                <!-- 6. SUBMIT BUTTON -->
                 <asp:Button ID="btnCreateAccount" runat="server" 
                     Text="Create account" 
                     CssClass="yt-btn-pill-block" 
                     ValidationGroup="RegisterGroup" 
                     OnClick="btnCreateAccount_Click" />
 
-                <!-- 8. BOTTOM SIGN IN LINK -->
+                <!-- 7. BOTTOM SIGN IN LINK -->
                 <div class="yt-auth-footer-text">
                     Already have an account? <a href="Login.aspx" class="yt-link-accent">Sign in</a>
                 </div>

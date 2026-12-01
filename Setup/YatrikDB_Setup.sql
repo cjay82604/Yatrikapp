@@ -125,6 +125,7 @@ BEGIN
         Phone NVARCHAR(20) NULL,
         Subject NVARCHAR(150) NULL,
         Message NVARCHAR(MAX) NOT NULL,
+        Status NVARCHAR(20) DEFAULT 'Unread',
         SubmittedAt DATETIME DEFAULT GETDATE()
     );
 END;

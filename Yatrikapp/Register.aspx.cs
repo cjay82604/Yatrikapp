@@ -16,13 +16,6 @@ namespace YourWebFormsProject
                 pnlAlert.Visible = false;
             }
         }
-
-        // Server-side validation for Terms checkbox
-        protected void cvTerms_ServerValidate(object source, ServerValidateEventArgs args)
-        {
-            args.IsValid = chkTerms.Checked;
-        }
-
         protected void btnCreateAccount_Click(object sender, EventArgs e)
         {
             // 1. Run validation

@@ -43,7 +43,7 @@
                 <!-- 1. EMAIL ADDRESS -->
                 <div class="yt-form-group">
                     <label class="yt-form-label">Email address <span class="yt-req">*</span></label>
-                    <asp:TextBox ID="txtEmail" runat="server" CssClass="yt-input-pill" Placeholder="you@example.com" TextMode="Email" MaxLength="100" />
+                    <asp:TextBox ID="txtEmail" runat="server" CssClass="yt-input-pill" Placeholder="Email Id" TextMode="Email" MaxLength="100" />
                     <asp:RequiredFieldValidator ID="rfvEmail" runat="server" 
                         ControlToValidate="txtEmail" 
                         ValidationGroup="LoginGroup" 

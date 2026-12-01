@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Globalization;
 using System.Linq;
 using System.Web.UI;
 
@@ -8,6 +9,12 @@ namespace Yatrikapp
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["AdminEmail"] == null)
+            {
+                Response.Redirect("~/Admin.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
                 LoadDashboardMetrics();
@@ -18,23 +25,16 @@ namespace Yatrikapp
 
         private void LoadDashboardMetrics()
         {
-            // 1. Total Revenue
             decimal revenue = AdminStore.GetTotalRevenue();
-            litRevenue.Text = "₹" + revenue.ToString("N0");
+            litRevenue.Text = "₹" + revenue.ToString("N0", new CultureInfo("en-IN"));
 
-            // 2. Total Bookings count
             litBookings.Text = AdminStore.GetTotalBookingsCount().ToString();
 
-            // 3. Hotels Listed count
             var hotels = HotelStore.GetHotels();
-            litHotelsCount.Text = (hotels != null ? hotels.Count : 12).ToString();
+            litHotelsCount.Text = (hotels != null ? hotels.Count : 0).ToString();
 
-            // 4. Confirmed Stays count
             litConfirmedStays.Text = AdminStore.GetConfirmedCount().ToString();
-
-            // 5. Pending review bookings
-            int pending = AdminStore.GetPendingCount();
-            litPendingCount.Text = pending.ToString();
+            litPendingCount.Text = AdminStore.GetPendingCount().ToString();
         }
 
         private void LoadRecentBookings()

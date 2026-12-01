@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Linq;
 using System.Web.UI;
 
 namespace YourWebFormsProject
@@ -7,27 +8,39 @@ namespace YourWebFormsProject
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["CurrentUser"] == null)
+            {
+                Response.Redirect("Login.aspx?returnUrl=" + Server.UrlEncode(Request.RawUrl));
+                return;
+            }
+
             if (!IsPostBack)
             {
-                string bookingId = Request.QueryString["id"] ?? "YT-6530";
+                string bookingId = Request.QueryString["id"];
                 LoadTrip(bookingId);
             }
         }
 
         private void LoadTrip(string bookingId)
         {
-            var trip = TripStore.GetTripById(bookingId);
+            var trip = !string.IsNullOrEmpty(bookingId)
+                ? TripStore.GetTripById(bookingId)
+                : TripStore.GetTrips().FirstOrDefault();
 
-            // Default fallback if ID not found
             if (trip == null)
             {
-                trip = TripStore.GetTrips()[0];
+                trip = TripStore.GetTrips().FirstOrDefault();
             }
 
-            // Bind Banner and Information
+            if (trip == null)
+            {
+                Response.Redirect("MyTrips.aspx");
+                return;
+            }
+
             imgBanner.ImageUrl = trip.ImageUrl;
-            litHotelName.Text = trip.HotelName;
-            litLocation.Text = trip.Location ?? "Udaipur, Rajasthan";
+            litHotelName.Text = Server.HtmlEncode(trip.HotelName);
+            litLocation.Text = Server.HtmlEncode(trip.Location ?? "India");
 
             litBookingId.Text = trip.BookingId;
             litNights.Text = trip.Nights.ToString();
@@ -43,10 +56,8 @@ namespace YourWebFormsProject
             litTax.Text = string.Format("{0:N0}", trip.GST);
             litTotal.Text = trip.TotalPrice;
 
-            // RENDER SPECIFIC STATE (Upcoming, Past, or Cancelled)
             if (trip.Status == "Upcoming")
             {
-                // Screenshot 1: Upcoming
                 badgeStatus.Attributes["class"] = "yt-td-badge confirmed";
                 litBadgeText.Text = "Confirmed";
 
@@ -60,7 +71,6 @@ namespace YourWebFormsProject
             }
             else if (trip.Status == "Past")
             {
-                // Screenshot 2: Past
                 badgeStatus.Attributes["class"] = "yt-td-badge confirmed";
                 litBadgeText.Text = "Confirmed";
 
@@ -71,9 +81,8 @@ namespace YourWebFormsProject
                 phPastActions.Visible = true;
                 phCancelledActions.Visible = false;
             }
-            else // Cancelled
+            else
             {
-                // Screenshot 3: Cancelled
                 badgeStatus.Attributes["class"] = "yt-td-badge cancelled";
                 litBadgeText.Text = "Cancelled";
 
@@ -86,13 +95,10 @@ namespace YourWebFormsProject
             }
         }
 
-        // Action when user clicks "Cancel booking"
         protected void btnCancelBooking_Click(object sender, EventArgs e)
         {
             string bookingId = litBookingId.Text;
             TripStore.CancelTrip(bookingId);
-
-            // Re-render the page now in the Cancelled state (Screenshot 3)
             LoadTrip(bookingId);
         }
     }

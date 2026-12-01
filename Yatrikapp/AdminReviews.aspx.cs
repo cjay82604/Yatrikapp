@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Linq;
-using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -17,7 +15,7 @@ namespace Yatrikapp
         public string HotelName { get; set; }
         public int Rating { get; set; }
         public string Comment { get; set; }
-        public string Status { get; set; } // "Published", "Pending", "Flagged"
+        public string Status { get; set; }
 
         public string Initials
         {
@@ -58,26 +56,14 @@ namespace Yatrikapp
             set => ViewState["CurrentFilter"] = value;
         }
 
-        private static List<AdminReviewItem> GetReviewsList()
-        {
-            if (HttpContext.Current.Application["AdminReviewsList"] == null)
-            {
-                var list = new List<AdminReviewItem>
-                {
-                    new AdminReviewItem { Id = 1, GuestName = "Priya Sharma", Email = "priya.s@gmail.com", ReviewDate = "2026-07-10", HotelName = "Haveli by the Lake", Rating = 5, Comment = "Absolutely magical. The lake view, the staff, the heritage ambience — Yatrik made it all so easy to book. Will stay again!", Status = "Published" },
-                    new AdminReviewItem { Id = 2, GuestName = "Rahul Mehta", Email = "rahul.m@gmail.com", ReviewDate = "2026-06-28", HotelName = "Royal Sands Goa", Rating = 4, Comment = "Great beach resort. Clean rooms and fantastic seafood. The pool could be better maintained but overall a wonderful trip.", Status = "Published" },
-                    new AdminReviewItem { Id = 3, GuestName = "Anjali Nair", Email = "anjali.n@gmail.com", ReviewDate = "2026-06-15", HotelName = "Spice Garden Resort", Rating = 5, Comment = "Woke up to misty tea gardens every morning. The Ayurvedic massage was the highlight. Pure Kerala magic.", Status = "Published" },
-                    new AdminReviewItem { Id = 4, GuestName = "Vikram Patel", Email = "vikram.p@gmail.com", ReviewDate = "2026-07-22", HotelName = "Marina Heritage Mumbai", Rating = 3, Comment = "Good location near Gateway of India. Service was slow during peak hours. Room was clean but smaller than expected for the price.", Status = "Pending" },
-                    new AdminReviewItem { Id = 5, GuestName = "Rohan Kapoor", Email = "rohan.k@gmail.com", ReviewDate = "2026-08-01", HotelName = "Himalayan Nest", Rating = 5, Comment = "Best mountain lodge I have stayed at. Cosy, clean, excellent food. The bonfire evenings were unforgettable.", Status = "Pending" },
-                    new AdminReviewItem { Id = 6, GuestName = "Sneha Iyer", Email = "sneha.i@gmail.com", ReviewDate = "2026-07-30", HotelName = "Jaipur Palace View", Rating = 2, Comment = "Disappointed. Paid a lot but the room had no hot water for 2 nights. Staff were unapologetic. Would not recommend.", Status = "Flagged" }
-                };
-                HttpContext.Current.Application["AdminReviewsList"] = list;
-            }
-            return (List<AdminReviewItem>)HttpContext.Current.Application["AdminReviewsList"];
-        }
-
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["AdminEmail"] == null)
+            {
+                Response.Redirect("~/Admin.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
                 BindReviews();
@@ -86,7 +72,7 @@ namespace Yatrikapp
 
         private void BindReviews()
         {
-            var list = GetReviewsList();
+            var list = AdminStore.GetAdminReviews();
 
             int total = list.Count;
             int published = list.Count(r => r.Status.Equals("Published", StringComparison.OrdinalIgnoreCase));
@@ -158,18 +144,13 @@ namespace Yatrikapp
         protected void rptReviews_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
             int reviewId = Convert.ToInt32(e.CommandArgument);
-            var list = GetReviewsList();
-            var item = list.FirstOrDefault(r => r.Id == reviewId);
 
-            if (item != null)
-            {
-                if (e.CommandName == "Publish") item.Status = "Published";
-                else if (e.CommandName == "Pending") item.Status = "Pending";
-                else if (e.CommandName == "Flag") item.Status = "Flagged";
-                else if (e.CommandName == "Delete") list.Remove(item);
+            if (e.CommandName == "Publish") AdminStore.UpdateReviewStatus(reviewId, "Published");
+            else if (e.CommandName == "Pending") AdminStore.UpdateReviewStatus(reviewId, "Pending");
+            else if (e.CommandName == "Flag") AdminStore.UpdateReviewStatus(reviewId, "Flagged");
+            else if (e.CommandName == "Delete") AdminStore.DeleteReview(reviewId);
 
-                BindReviews();
-            }
+            BindReviews();
         }
     }
 }

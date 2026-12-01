@@ -8,11 +8,6 @@
     <title>Create account - Yatrik</title>
     <link href="~/Content/Site.css" rel="stylesheet" type="text/css" />
     <script type="text/javascript">
-        // Client-side validation for Terms checkbox
-        function validateTerms(source, args) {
-            var chk = document.getElementById('<%= chkTerms.ClientID %>');
-            args.IsValid = chk && chk.checked;
-        }
     </script>
 </head>
 <body>
@@ -50,7 +45,7 @@
                 <!-- 1. FULL NAME -->
                 <div class="yt-form-group">
                     <label class="yt-form-label">Full name <span class="yt-req">*</span></label>
-                    <asp:TextBox ID="txtFullName" runat="server" CssClass="yt-input-pill" Placeholder="Arjun Sharma" MaxLength="60" />
+                    <asp:TextBox ID="txtFullName" runat="server" CssClass="yt-input-pill" Placeholder="Full Name" MaxLength="60" />
                     <asp:RequiredFieldValidator ID="rfvFullName" runat="server" 
                         ControlToValidate="txtFullName" 
                         ValidationGroup="RegisterGroup" 
@@ -62,7 +57,7 @@
                 <!-- 2. EMAIL ADDRESS -->
                 <div class="yt-form-group">
                     <label class="yt-form-label">Email address <span class="yt-req">*</span></label>
-                    <asp:TextBox ID="txtEmail" runat="server" CssClass="yt-input-pill" Placeholder="you@example.com" TextMode="Email" MaxLength="100" />
+                    <asp:TextBox ID="txtEmail" runat="server" CssClass="yt-input-pill" Placeholder="Email Id" TextMode="Email" MaxLength="100" />
                     <asp:RequiredFieldValidator ID="rfvEmail" runat="server" 
                         ControlToValidate="txtEmail" 
                         ValidationGroup="RegisterGroup" 
@@ -81,7 +76,7 @@
                 <!-- 3. MOBILE NUMBER -->
                 <div class="yt-form-group">
                     <label class="yt-form-label">Mobile number <span class="yt-req">*</span></label>
-                    <asp:TextBox ID="txtMobile" runat="server" CssClass="yt-input-pill" Placeholder="+91 98765 43210" MaxLength="16" />
+                    <asp:TextBox ID="txtMobile" runat="server" CssClass="yt-input-pill" Placeholder="Mobile Number" MaxLength="16" />
                     <asp:RequiredFieldValidator ID="rfvMobile" runat="server" 
                         ControlToValidate="txtMobile" 
                         ValidationGroup="RegisterGroup" 
@@ -135,29 +130,14 @@
                         Display="Dynamic" />
                 </div>
 
-                <!-- 6. TERMS CHECKBOX -->
-                <div class="yt-terms-group">
-                    <asp:CheckBox ID="chkTerms" runat="server" />
-                    <span>
-                        I agree to Yatrik's <a href="#" class="yt-link-accent">Terms</a> and <a href="#" class="yt-link-accent">Privacy Policy</a>
-                    </span>
-                </div>
-                <asp:CustomValidator ID="cvTerms" runat="server" 
-                    ClientValidationFunction="validateTerms" 
-                    OnServerValidate="cvTerms_ServerValidate" 
-                    ValidationGroup="RegisterGroup" 
-                    ErrorMessage="You must agree to the Terms and Privacy Policy" 
-                    CssClass="yt-val-error" 
-                    Display="Dynamic" />
-
-                <!-- 7. SUBMIT BUTTON -->
+                <!-- 6. SUBMIT BUTTON -->
                 <asp:Button ID="btnCreateAccount" runat="server" 
                     Text="Create account" 
                     CssClass="yt-btn-pill-block" 
                     ValidationGroup="RegisterGroup" 
                     OnClick="btnCreateAccount_Click" />
 
-                <!-- 8. BOTTOM SIGN IN LINK -->
+                <!-- 7. BOTTOM SIGN IN LINK -->
                 <div class="yt-auth-footer-text">
                     Already have an account? <a href="Login.aspx" class="yt-link-accent">Sign in</a>
                 </div>

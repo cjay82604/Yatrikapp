@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Yatrik - Database Connection & Project Finalization Guide</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 12mm 14mm 12mm;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 10pt;
+    line-height: 1.55;
+    margin: 0;
+    padding: 0;
+  }
+  .doc-header {
+    border-bottom: 3px solid #2563eb;
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .doc-title-block h1 {
+    font-size: 22pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.5px;
+  }
+  .doc-title-block h1 span {
+    color: #2563eb;
+  }
+  .doc-subtitle {
+    font-size: 11pt;
+    color: #475569;
+    font-weight: 500;
+    margin: 0;
+  }
+  .doc-meta {
+    text-align: right;
+    font-size: 8.5pt;
+    color: #64748b;
+    line-height: 1.4;
+  }
+  .badge-app {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 8pt;
+    border: 1px solid #bfdbfe;
+    margin-bottom: 4px;
+  }
+  .badge-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+  }
+  .badge-blue { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .badge-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .badge-amber { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+  h2 {
+    font-size: 13pt;
+    color: #0f172a;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 5px;
+    margin: 20px 0 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    page-break-after: avoid;
+  }
+  h2 .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #2563eb;
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 9pt;
+    font-weight: 700;
+  }
+  h3 {
+    font-size: 10.5pt;
+    color: #1e293b;
+    margin: 14px 0 6px 0;
+    font-weight: 700;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px 0;
+    color: #334155;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+  .avoid-break {
+    page-break-inside: avoid;
+  }
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-size: 9pt;
+  }
+  .tip-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #16a34a;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-size: 9pt;
+    color: #14532d;
+  }
+  .warn-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin: 10px 0;
+    font-size: 9pt;
+    color: #78350f;
+  }
+
+  .step-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    page-break-inside: avoid;
+  }
+  .step-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .step-title {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .step-badge {
+    background: #2563eb;
+    color: white;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 8pt;
+    font-weight: 700;
+  }
+
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 8pt;
+    line-height: 1.45;
+    padding: 10px 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 8px 0;
+    border: 1px solid #1e293b;
+    page-break-inside: avoid;
+  }
+  code {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 8.5pt;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid #e2e8f0;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: none;
+  }
+  .sql-kw { color: #38bdf8; font-weight: bold; }
+  .sql-str { color: #a7f3d0; }
+  .sql-com { color: #94a3b8; font-style: italic; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 14px 0;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    text-align: left;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 8.5pt;
+  }
+  td {
+    padding: 5px 8px;
+    border: 1px solid #e2e8f0;
+    vertical-align: middle;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 10px 0;
+  }
+  .card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .card h4 {
+    margin: 0 0 6px 0;
+    font-size: 9.5pt;
+    color: #0f172a;
+  }
+
+  .checklist {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0;
+  }
+  .checklist li {
+    padding: 5px 0 5px 22px;
+    position: relative;
+    font-size: 9pt;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  .checklist li::before {
+    content: "✓";
+    position: absolute;
+    left: 4px;
+    color: #16a34a;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER / HEADER -->
+<div class="doc-header">
+  <div class="doc-title-block">
+    <div class="badge-app">YATRIK HOTEL RESERVATION SYSTEM</div>
+    <h1>Database Connection &amp; <span>Finalization Guide</span></h1>
+    <div class="doc-subtitle">Complete Implementation Blueprint for Visual Studio &amp; SQL Server</div>
+  </div>
+  <div class="doc-meta">
+    <strong>Project:</strong> Yatrikapp (Web Forms)<br>
+    <strong>Target:</strong> .NET Framework 4.7.2 / C#<br>
+    <strong>Database:</strong> MS SQL Server (LocalDB / Express)<br>
+    <strong>Academic Level:</strong> Semester 5 .NET Project
+  </div>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<div class="info-box">
+  <strong>Executive Summary:</strong> Currently, Yatrikapp uses in-memory collections (<code>Session</code> &amp; <code>Application</code> state dictionaries) in <code>UserStore.cs</code>, <code>HotelStore.cs</code>, and <code>TripStore.cs</code>. To finalize the product, all data operations are migrated to a persistent <strong>Microsoft SQL Server</strong> database using <strong>ADO.NET</strong>. This guide explains how to connect your Visual Studio database, write the connection string, implement <code>DbHelper.cs</code>, refactor the data access layer, secure the pages, and prepare for academic or production evaluation.
+</div>
+
+<!-- SECTION 1 -->
+<h2><span class="num">1</span> Locating the Database &amp; Connection String in Visual Studio</h2>
+
+<div class="step-card">
+  <div class="step-header">
+    <div class="step-title">How to Copy Your Connection String Directly from Visual Studio</div>
+    <span class="badge-tag badge-blue">Visual Studio UI</span>
+  </div>
+  <p>Your database <code>YatrikDB</code> is already registered inside Visual Studio. Follow these exact steps to extract the connection string:</p>
+  <ol style="margin: 0 0 8px 0; padding-left: 20px; font-size: 9pt;">
+    <li>In Visual Studio, open the <strong>SQL Server Object Explorer</strong> via top menu: <code>View</code> &rarr; <code>SQL Server Object Explorer</code> (or press <code>Ctrl + \</code>, <code>Ctrl + S</code>). Alternatively, open <strong>Server Explorer</strong> (<code>Ctrl + Alt + S</code>).</li>
+    <li>Expand the SQL Server node: <code>(localdb)\MSSQLLocalDB</code> or <code>.\SQLEXPRESS</code>.</li>
+    <li>Expand <strong>Databases</strong> &rarr; click once on <strong><code>YatrikDB</code></strong> to select it.</li>
+    <li>Open the <strong>Properties</strong> window on the bottom-right (or press <code>F4</code>).</li>
+    <li>Locate the <strong>Connection String</strong> row, click into the text box, select all (<code>Ctrl + A</code>), and copy (<code>Ctrl + C</code>).</li>
+  </ol>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h4>Default Format: LocalDB (Visual Studio Default)</h4>
+    <pre><code>Data Source=(localdb)\MSSQLLocalDB;
+Initial Catalog=YatrikDB;
+Integrated Security=True;
+Connect Timeout=30;
+Encrypt=False;</code></pre>
+  </div>
+  <div class="card">
+    <h4>Default Format: SQL Server Express</h4>
+    <pre><code>Data Source=.\SQLEXPRESS;
+Initial Catalog=YatrikDB;
+Integrated Security=True;
+Connect Timeout=30;
+Encrypt=False;</code></pre>
+  </div>
+</div>
+
+<!-- SECTION 2 -->
+<h2><span class="num">2</span> Configuring <code>Web.config</code></h2>
+<p>Open your project's root <code>Web.config</code> file. Add the <code>&lt;connectionStrings&gt;</code> block directly inside the root <code>&lt;configuration&gt;</code> element, above <code>&lt;system.web&gt;</code>:</p>
+
+<pre><code>&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;configuration&gt;
+  &lt;!-- ================= DATABASE CONNECTION STRING ================= --&gt;
+  &lt;connectionStrings&gt;
+    &lt;add name="YatrikDB" 
+         connectionString="Data Source=(localdb)\MSSQLLocalDB;Initial Catalog=YatrikDB;Integrated Security=True;Connect Timeout=30;" 
+         providerName="System.Data.SqlClient" /&gt;
+  &lt;/connectionStrings&gt;
+
+  &lt;system.web&gt;
+    &lt;compilation debug="true" targetFramework="4.7.2" /&gt;
+    &lt;httpRuntime targetFramework="4.7.2" /&gt;
+    ...
+  &lt;/system.web&gt;
+&lt;/configuration&gt;</code></pre>
+
+<div class="tip-box">
+  <strong>Pro Tip:</strong> Using <code>Integrated Security=True;</code> allows your Windows user login to authenticate seamlessly with SQL Server without having to store plain-text database passwords inside <code>Web.config</code>.
+</div>
+
+<!-- SECTION 3 -->
+<h2><span class="num">3</span> Central Database Helper Class (<code>DbHelper.cs</code>)</h2>
+<p>Create a new C# class file named <code>DbHelper.cs</code> in your project. This prevents duplicating connection setup code across your pages and guarantees connection pooling:</p>
+
+<pre><code>using System;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+
+namespace Yatrikapp
+{
+    public static class DbHelper
+    {
+        // Read the connection string configured in Web.config
+        private static readonly string ConnectionString = 
+            ConfigurationManager.ConnectionStrings["YatrikDB"].ConnectionString;
+
+        /// &lt;summary&gt;
+        /// Creates and returns an opened SqlConnection.
+        /// Caller MUST wrap this in a 'using' statement to return it to the pool.
+        /// &lt;/summary&gt;
+        public static SqlConnection GetOpenConnection()
+        {
+            var con = new SqlConnection(ConnectionString);
+            con.Open();
+            return con;
+        }
+
+        /// &lt;summary&gt;
+        /// Safe helper to read nullable string columns from SqlDataReader
+        /// &lt;/summary&gt;
+        public static string SafeString(object value, string defaultValue = "")
+        {
+            return (value == null || value == DBNull.Value) ? defaultValue : value.ToString();
+        }
+    }
+}</code></pre>
+
+<div class="page-break"></div>
+
+<!-- SECTION 4 -->
+<h2><span class="num">4</span> Refactoring Store Classes to ADO.NET</h2>
+
+<p>Currently, the data layer resides in <code>UserStore.cs</code>, <code>HotelStore.cs</code>, <code>TripStore.cs</code>, and <code>AdminStore.cs</code>. Below is the refactored, production-ready code that matches your database schema from <code>YatrikDB_Setup.sql</code>.</p>
+
+<h3>4.1 Refactoring <code>UserStore.cs</code> (Registration, Authentication &amp; Profile)</h3>
+<p>Connects to the <strong><code>Users</code></strong> table with SQL parameterization to prevent SQL injection attacks:</p>
+
+<pre><code>using System;
+using System.Data.SqlClient;
+using Yatrikapp;
+
+namespace YourWebFormsProject
+{
+    public class UserAccount
+    {
+        public int UserId { get; set; }
+        public string FullName { get; set; }
+        public string Email { get; set; }
+        public string Mobile { get; set; }
+        public string Password { get; set; }
+        public string Location { get; set; } = "India";
+    }
+
+    public static class UserStore
+    {
+        // Register a new customer
+        public static bool Register(UserAccount user)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                // 1. Verify if email already exists
+                string checkSql = "SELECT COUNT(*) FROM Users WHERE Email = @Email";
+                using (var checkCmd = new SqlCommand(checkSql, con))
+                {
+                    checkCmd.Parameters.AddWithValue("@Email", user.Email.Trim().ToLower());
+                    int exists = (int)checkCmd.ExecuteScalar();
+                    if (exists > 0) return false; // Duplicate email
+                }
+
+                // 2. Insert into database
+                string insertSql = @"INSERT INTO Users (FullName, Email, Password, Mobile, Location, Status, CreatedAt)
+                                     VALUES (@FullName, @Email, @Password, @Mobile, @Location, 'Active', GETDATE())";
+                using (var cmd = new SqlCommand(insertSql, con))
+                {
+                    cmd.Parameters.AddWithValue("@FullName", user.FullName.Trim());
+                    cmd.Parameters.AddWithValue("@Email", user.Email.Trim().ToLower());
+                    cmd.Parameters.AddWithValue("@Password", user.Password);
+                    cmd.Parameters.AddWithValue("@Mobile", (object)user.Mobile ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Location", (object)user.Location ?? "India");
+                    cmd.ExecuteNonQuery();
+                    return true;
+                }
+            }
+        }
+
+        // Validate customer credentials for Login.aspx
+        public static UserAccount Validate(string email, string password)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"SELECT UserId, FullName, Email, Mobile, Location 
+                               FROM Users 
+                               WHERE Email = @Email AND Password = @Password AND Status = 'Active'";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@Email", email.Trim().ToLower());
+                    cmd.Parameters.AddWithValue("@Password", password);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new UserAccount
+                            {
+                                UserId = Convert.ToInt32(reader["UserId"]),
+                                FullName = reader["FullName"].ToString(),
+                                Email = reader["Email"].ToString(),
+                                Mobile = DbHelper.SafeString(reader["Mobile"]),
+                                Location = DbHelper.SafeString(reader["Location"], "India")
+                            };
+                        }
+                    }
+                }
+            }
+            return null; // Invalid credentials
+        }
+
+        // Save / Update User Profile
+        public static void SaveOrUpdate(UserAccount user)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string updateSql = @"UPDATE Users 
+                                     SET FullName = @FullName, Mobile = @Mobile, Location = @Location 
+                                     WHERE Email = @Email";
+                using (var cmd = new SqlCommand(updateSql, con))
+                {
+                    cmd.Parameters.AddWithValue("@FullName", user.FullName);
+                    cmd.Parameters.AddWithValue("@Mobile", (object)user.Mobile ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@Location", user.Location ?? "India");
+                    cmd.Parameters.AddWithValue("@Email", user.Email.Trim().ToLower());
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+    }
+}</code></pre>
+
+<div class="page-break"></div>
+
+<h3>4.2 Refactoring <code>HotelStore.cs</code> (Hotels Catalog &amp; Saved Wishlist)</h3>
+<p>Connects to the <strong><code>Hotels</code></strong> and <strong><code>SavedHotels</code></strong> tables:</p>
+
+<pre><code>using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.Web;
+
+namespace Yatrikapp
+{
+    public static class HotelStore
+    {
+        public static List&lt;HotelItem&gt; GetHotels()
+        {
+            var list = new List&lt;HotelItem&gt;();
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"SELECT HotelId, Name, Category, Location, Rating, ReviewsCount, Price, ImageUrl, IsFullyBooked 
+                               FROM Hotels 
+                               ORDER BY Rating DESC, Price ASC";
+                using (var cmd = new SqlCommand(sql, con))
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        list.Add(new HotelItem
+                        {
+                            Id = Convert.ToInt32(reader["HotelId"]),
+                            Name = reader["Name"].ToString(),
+                            Category = reader["Category"].ToString(),
+                            Location = reader["Location"].ToString(),
+                            Rating = Convert.ToDouble(reader["Rating"]),
+                            Reviews = Convert.ToInt32(reader["ReviewsCount"]),
+                            Price = Convert.ToDecimal(reader["Price"]),
+                            ImageUrl = DbHelper.SafeString(reader["ImageUrl"]),
+                            IsFullyBooked = Convert.ToBoolean(reader["IsFullyBooked"]),
+                            IsSaved = false // Can be enriched based on logged-in user
+                        });
+                    }
+                }
+            }
+            return list;
+        }
+
+        public static HotelItem GetHotelById(int id)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = "SELECT * FROM Hotels WHERE HotelId = @HotelId";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@HotelId", id);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new HotelItem
+                            {
+                                Id = Convert.ToInt32(reader["HotelId"]),
+                                Name = reader["Name"].ToString(),
+                                Category = reader["Category"].ToString(),
+                                Location = reader["Location"].ToString(),
+                                Rating = Convert.ToDouble(reader["Rating"]),
+                                Reviews = Convert.ToInt32(reader["ReviewsCount"]),
+                                Price = Convert.ToDecimal(reader["Price"]),
+                                ImageUrl = DbHelper.SafeString(reader["ImageUrl"]),
+                                IsFullyBooked = Convert.ToBoolean(reader["IsFullyBooked"])
+                            };
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        public static void ToggleSaveHotel(int hotelId, int userId)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string checkSql = "SELECT COUNT(*) FROM SavedHotels WHERE UserId = @UserId AND HotelId = @HotelId";
+                using (var cmd = new SqlCommand(checkSql, con))
+                {
+                    cmd.Parameters.AddWithValue("@UserId", userId);
+                    cmd.Parameters.AddWithValue("@HotelId", hotelId);
+                    int count = (int)cmd.ExecuteScalar();
+
+                    if (count > 0)
+                    {
+                        string delSql = "DELETE FROM SavedHotels WHERE UserId = @UserId AND HotelId = @HotelId";
+                        using (var delCmd = new SqlCommand(delSql, con))
+                        {
+                            delCmd.Parameters.AddWithValue("@UserId", userId);
+                            delCmd.Parameters.AddWithValue("@HotelId", hotelId);
+                            delCmd.ExecuteNonQuery();
+                        }
+                    }
+                    else
+                    {
+                        string insSql = "INSERT INTO SavedHotels (UserId, HotelId, SavedAt) VALUES (@UserId, @HotelId, GETDATE())";
+                        using (var insCmd = new SqlCommand(insSql, con))
+                        {
+                            insCmd.Parameters.AddWithValue("@UserId", userId);
+                            insCmd.Parameters.AddWithValue("@HotelId", hotelId);
+                            insCmd.ExecuteNonQuery();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}</code></pre>
+
+<div class="page-break"></div>
+
+<h3>4.3 Refactoring <code>TripStore.cs</code> &amp; Booking Submissions</h3>
+<p>Connects to the <strong><code>Bookings</code></strong> table. Supports creating new bookings from <code>Booking.aspx.cs</code> and retrieving user reservations on <code>MyTrips.aspx.cs</code>:</p>
+
+<pre><code>using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using Yatrikapp;
+
+namespace YourWebFormsProject
+{
+    public static class TripStore
+    {
+        // 1. Insert confirmed booking into Bookings table
+        public static bool CreateBooking(TripItem trip, int? userId = null, int hotelId = 1)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"INSERT INTO Bookings 
+                    (BookingId, UserId, HotelId, GuestName, GuestEmail, GuestPhone, 
+                     CheckInDate, CheckOutDate, Nights, Guests, Rooms, 
+                     BaseRate, SubTotal, TaxAmount, TotalAmount, PaymentMethod, Status, BookingDate)
+                    VALUES 
+                    (@BookingId, @UserId, @HotelId, @GuestName, @GuestEmail, @GuestPhone, 
+                     @CheckInDate, @CheckOutDate, @Nights, @Guests, @Rooms, 
+                     @BaseRate, @SubTotal, @TaxAmount, @TotalAmount, @PaymentMethod, 'Upcoming', GETDATE())";
+
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@BookingId", trip.BookingId);
+                    cmd.Parameters.AddWithValue("@UserId", (object)userId ?? DBNull.Value);
+                    cmd.Parameters.AddWithValue("@HotelId", hotelId);
+                    cmd.Parameters.AddWithValue("@GuestName", trip.HotelName); // or user's name
+                    cmd.Parameters.AddWithValue("@GuestEmail", trip.Email);
+                    cmd.Parameters.AddWithValue("@GuestPhone", DBNull.Value);
+                    cmd.Parameters.AddWithValue("@CheckInDate", DateTime.Parse(trip.CheckIn));
+                    cmd.Parameters.AddWithValue("@CheckOutDate", DateTime.Parse(trip.CheckOut));
+                    cmd.Parameters.AddWithValue("@Nights", trip.Nights);
+                    cmd.Parameters.AddWithValue("@Guests", trip.Guests);
+                    cmd.Parameters.AddWithValue("@Rooms", trip.Rooms);
+                    cmd.Parameters.AddWithValue("@BaseRate", trip.BaseRate);
+                    cmd.Parameters.AddWithValue("@SubTotal", trip.SubTotal);
+                    cmd.Parameters.AddWithValue("@TaxAmount", trip.GST);
+                    cmd.Parameters.AddWithValue("@TotalAmount", decimal.Parse(trip.TotalPrice.Replace(",", "").Trim()));
+                    cmd.Parameters.AddWithValue("@PaymentMethod", trip.PaymentMethod ?? "Pay at hotel");
+                    
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        // 2. Fetch Trips for a specific user (MyTrips.aspx)
+        public static List&lt;TripItem&gt; GetTripsByUser(string email)
+        {
+            var list = new List&lt;TripItem&gt;();
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"SELECT b.*, h.Name AS HotelTitle, h.Location AS HotelLoc, h.ImageUrl AS HotelImg 
+                               FROM Bookings b
+                               INNER JOIN Hotels h ON b.HotelId = h.HotelId
+                               WHERE b.GuestEmail = @Email
+                               ORDER BY b.BookingDate DESC";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@Email", email.Trim().ToLower());
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            list.Add(new TripItem
+                            {
+                                BookingId = reader["BookingId"].ToString(),
+                                HotelName = reader["HotelTitle"].ToString(),
+                                Location = reader["HotelLoc"].ToString(),
+                                Status = reader["Status"].ToString(),
+                                CheckIn = Convert.ToDateTime(reader["CheckInDate"]).ToString("yyyy-MM-dd"),
+                                CheckOut = Convert.ToDateTime(reader["CheckOutDate"]).ToString("yyyy-MM-dd"),
+                                Nights = Convert.ToInt32(reader["Nights"]),
+                                Guests = Convert.ToInt32(reader["Guests"]),
+                                Rooms = Convert.ToInt32(reader["Rooms"]),
+                                BaseRate = Convert.ToDecimal(reader["BaseRate"]),
+                                SubTotal = Convert.ToDecimal(reader["SubTotal"]),
+                                GST = Convert.ToDecimal(reader["TaxAmount"]),
+                                TotalPrice = Convert.ToDecimal(reader["TotalAmount"]).ToString("N0"),
+                                PaymentMethod = reader["PaymentMethod"].ToString(),
+                                ImageUrl = DbHelper.SafeString(reader["HotelImg"]),
+                                Email = reader["GuestEmail"].ToString()
+                            });
+                        }
+                    }
+                }
+            }
+            return list;
+        }
+
+        // 3. Cancel Booking
+        public static bool CancelBooking(string bookingId)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = "UPDATE Bookings SET Status = 'Cancelled' WHERE BookingId = @BookingId";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@BookingId", bookingId);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+    }
+}</code></pre>
+
+<div class="page-break"></div>
+
+<!-- SECTION 5 -->
+<h2><span class="num">5</span> Product Finalization &amp; Security Checklist</h2>
+
+<p>To finalize the project for academic evaluation or production readiness, implement the following safeguards:</p>
+
+<div class="step-card">
+  <div class="step-header">
+    <div class="step-title">1. Authentication Guard on Protected Pages</div>
+    <span class="badge-tag badge-amber">Security</span>
+  </div>
+  <p>Protect private pages such as <code>Profile.aspx.cs</code>, <code>MyTrips.aspx.cs</code>, and <code>Booking.aspx.cs</code> so unauthenticated users cannot access them without logging in:</p>
+  <pre><code>protected void Page_Load(object sender, EventArgs e)
+{
+    if (Session["UserEmail"] == null)
+    {
+        // Redirect to Login with return URL
+        string returnUrl = Server.UrlEncode(Request.RawUrl);
+        Response.Redirect("~/Login.aspx?returnUrl=" + returnUrl);
+    }
+}</code></pre>
+</div>
+
+<div class="step-card">
+  <div class="step-header">
+    <div class="step-title">2. Admin Role Authorization Guard</div>
+    <span class="badge-tag badge-amber">Security</span>
+  </div>
+  <p>Ensure administrative pages (<code>AdminDashboard.aspx</code>, <code>AdminHotels.aspx</code>, <code>AdminBookings.aspx</code>) check for admin session:</p>
+  <pre><code>protected void Page_Load(object sender, EventArgs e)
+{
+    if (Session["AdminEmail"] == null)
+    {
+        Response.Redirect("~/Admin.aspx");
+    }
+}</code></pre>
+</div>
+
+<div class="step-card">
+  <div class="step-header">
+    <div class="step-title">3. User Experience (Form Validations &amp; Feedback)</div>
+    <span class="badge-tag badge-green">UI / UX</span>
+  </div>
+  <p>Ensure forms have ASP.NET validators to prevent empty or malformed inputs from reaching the database:</p>
+  <ul class="checklist">
+    <li><strong>RequiredFieldValidator:</strong> Attached to Full Name, Email, Password, Check-in/Check-out dates.</li>
+    <li><strong>RegularExpressionValidator:</strong> Validates email syntax (<code>\w+([-+.']\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*</code>) and mobile number (10 digits).</li>
+    <li><strong>CompareValidator:</strong> Validates that Check-Out Date is strictly greater than Check-In Date.</li>
+  </ul>
+</div>
+
+<div class="step-card">
+  <div class="step-header">
+    <div class="step-title">4. Friendly Error Pages (Web.config)</div>
+    <span class="badge-tag badge-blue">Stability</span>
+  </div>
+  <p>Prevent default ASP.NET "Yellow Screen of Death" error dumps when unexpected exceptions occur:</p>
+  <pre><code>&lt;system.web&gt;
+  &lt;customErrors mode="RemoteOnly" defaultRedirect="~/Default.aspx"&gt;
+    &lt;error statusCode="404" redirect="~/Default.aspx" /&gt;
+  &lt;/customErrors&gt;
+&lt;/system.web&gt;</code></pre>
+</div>
+
+<!-- SECTION 6 -->
+<h2><span class="num">6</span> Common Troubleshooting Guide</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 32%;">Error Message</th>
+      <th style="width: 33%;">Root Cause</th>
+      <th style="width: 35%;">Direct Fix</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Cannot open database "YatrikDB" requested by the login.</code></td>
+      <td>The database name doesn't match or hasn't been created yet.</td>
+      <td>Execute <code>YatrikDB_Setup.sql</code> in Visual Studio or SSMS to create the database first.</td>
+    </tr>
+    <tr>
+      <td><code>A network-related or instance-specific error occurred...</code></td>
+      <td>Wrong SQL server instance in <code>Data Source</code> (e.g., LocalDB service not running).</td>
+      <td>Run <code>sqllocaldb start MSSQLLocalDB</code> in Command Prompt, or update Data Source to match your Server Explorer connection.</td>
+    </tr>
+    <tr>
+      <td><code>Violation of PRIMARY KEY constraint / UNIQUE KEY.</code></td>
+      <td>Attempted to register an email or booking ID that already exists.</td>
+      <td>Ensure duplicate checking logic runs before executing <code>INSERT</code> statements.</td>
+    </tr>
+    <tr>
+      <td><code>Object reference not set to an instance of an object (NullReferenceException).</code></td>
+      <td>Accessing <code>Session["UserEmail"]</code> when the user is logged out.</td>
+      <td>Add <code>if (Session["UserEmail"] != null)</code> checks before reading session variables.</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- SECTION 7 -->
+<h2><span class="num">7</span> Evaluation &amp; Viva Voce Checklist</h2>
+<div class="step-card">
+  <div class="step-title" style="margin-bottom: 8px;">Key Questions Evaluators &amp; Examiners Frequently Ask:</div>
+  <ol style="margin: 0; padding-left: 20px; font-size: 8.5pt; line-height: 1.6;">
+    <li><strong>Why did you choose ADO.NET over Entity Framework?</strong><br>
+    <em>Answer:</em> ADO.NET provides direct, lightweight, and high-performance SQL control without the overhead of heavy ORM mapping, making it ideal for standard ASP.NET Web Forms architectures.</li>
+    <li><strong>How do you protect your application from SQL Injection?</strong><br>
+    <em>Answer:</em> By using parameterized queries with <code>SqlCommand.Parameters.AddWithValue(...)</code> instead of concatenating raw strings into SQL statements.</li>
+    <li><strong>What is the purpose of the <code>using</code> statement in database operations?</strong><br>
+    <em>Answer:</em> It ensures that <code>SqlConnection</code>, <code>SqlCommand</code>, and <code>SqlDataReader</code> are properly closed and disposed of (implementing <code>IDisposable</code>), even if an unhandled exception occurs, returning the connection to the connection pool.</li>
+    <li><strong>How is the logged-in user state maintained across pages?</strong><br>
+    <em>Answer:</em> Using ASP.NET Server-side Session State (<code>Session["UserEmail"]</code>), backed by secure session cookies.</li>
+  </ol>
+</div>
+
+</body>
+</html>

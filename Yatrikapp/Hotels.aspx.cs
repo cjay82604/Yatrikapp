@@ -1,8 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using YourWebFormsProject;
 
 namespace Yatrikapp
 {
@@ -27,9 +27,11 @@ namespace Yatrikapp
 
         private void BindHotels()
         {
-            var list = HotelStore.GetHotels().AsEnumerable();
+            var user = Session["CurrentUser"] as UserAccount;
+            int? userId = (user != null && user.UserId > 0) ? user.UserId : (int?)null;
 
-            // Destination Filter
+            var list = HotelStore.GetHotels(userId).AsEnumerable();
+
             string q = txtDestination.Text.Trim();
             if (!string.IsNullOrEmpty(q))
             {
@@ -37,14 +39,12 @@ namespace Yatrikapp
                                        h.Location.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0);
             }
 
-            // Category Filter
             string category = ViewState["SelectedCategory"] as string ?? "All";
             if (!string.IsNullOrEmpty(category) && category != "All")
             {
                 list = list.Where(h => h.Category.Equals(category, StringComparison.OrdinalIgnoreCase));
             }
 
-            // Sorting
             if (ddlSort.SelectedValue == "PriceLowHigh")
             {
                 list = list.OrderBy(h => h.Price);
@@ -88,8 +88,15 @@ namespace Yatrikapp
         {
             if (e.CommandName == "ToggleSave")
             {
+                var user = Session["CurrentUser"] as UserAccount;
+                if (user == null || user.UserId <= 0)
+                {
+                    Response.Redirect("Login.aspx?returnUrl=" + Server.UrlEncode(Request.RawUrl));
+                    return;
+                }
+
                 int hotelId = Convert.ToInt32(e.CommandArgument);
-                HotelStore.ToggleSaveHotel(hotelId);
+                HotelStore.ToggleSaveHotel(hotelId, user.UserId);
                 BindHotels();
             }
         }

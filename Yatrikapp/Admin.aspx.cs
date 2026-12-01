@@ -4,20 +4,23 @@ using System.Web.UI;
 namespace Yatrikapp
 {
     public partial class Admin : Page
-
-
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            Title = "Admin Sign In";
+
+            if (Request.QueryString["logout"] != null || Request.QueryString["signout"] != null)
+            {
+                Session["IsAdmin"] = null;
+                Session["AdminId"] = null;
+                Session["AdminEmail"] = null;
+                Session["AdminName"] = null;
+                Session["AdminPhone"] = null;
+                Session["AdminLocation"] = null;
+            }
+
             if (!IsPostBack)
             {
-                // If already signed in as admin, go straight to Dashboard
-                if (Session["IsAdmin"] != null && (bool)Session["IsAdmin"])
-                {
-                    Response.Redirect("~/AdminDashboard.aspx");
-                    return;
-                }
-
                 lblError.Visible = false;
                 if (string.IsNullOrEmpty(txtEmail.Text))
                 {
@@ -47,11 +50,21 @@ namespace Yatrikapp
                 return;
             }
 
-            // Set Admin session flags
-            Session["IsAdmin"] = true;
-            Session["AdminEmail"] = email;
+            AdminAccount admin = AdminStore.ValidateAdmin(email, password);
+            if (admin == null)
+            {
+                lblError.Text = "Invalid admin email or password.";
+                lblError.Visible = true;
+                return;
+            }
 
-            // Redirect to Admin Dashboard
+            Session["IsAdmin"] = true;
+            Session["AdminId"] = admin.AdminId;
+            Session["AdminEmail"] = admin.Email;
+            Session["AdminName"] = admin.FullName;
+            Session["AdminPhone"] = admin.Phone;
+            Session["AdminLocation"] = admin.Location;
+
             Response.Redirect("~/AdminDashboard.aspx");
         }
     }

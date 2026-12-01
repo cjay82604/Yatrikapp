@@ -1,12 +1,13 @@
-<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="Admin.aspx.cs" Inherits="Yatrikapp.Admin" %>
+<%@ Page Title="Admin Sign In" Language="C#" AutoEventWireup="true" CodeBehind="Admin.aspx.cs" Inherits="Yatrikapp.Admin" %>
 
 <!DOCTYPE html>
 <html lang="en">
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Sign In - Yatrik</title>
+    <title>Admin Sign In</title>
     <link href="~/Content/Site.css" rel="stylesheet" type="text/css" />
+    <link href="~/Content/css/admin.css" rel="stylesheet" type="text/css" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -34,7 +35,7 @@
 
                 <!-- Eyebrow & Title -->
                 <div class="yt-admin-eyebrow">ADMIN PORTAL</div>
-                <h1 class="yt-admin-title">Admin Sign In</h1>
+                <h1 class="yt-admin-title" style="color: #FAF7F2;">Admin Sign In</h1>
                 <div class="yt-admin-subtitle">Yatrik hotel management system</div>
 
                 <!-- Card Box -->

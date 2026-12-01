@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using YourWebFormsProject;
 
 namespace Yatrikapp
 {
@@ -22,8 +23,10 @@ namespace Yatrikapp
 
         private void BindWishlist()
         {
-            // Fetch dynamically from shared HotelStore
-            var savedList = HotelStore.GetSavedHotels();
+            var user = Session["CurrentUser"] as UserAccount;
+            int? userId = (user != null && user.UserId > 0) ? user.UserId : (int?)null;
+
+            var savedList = HotelStore.GetSavedHotels(userId);
 
             litSavedCount.Text = $"{savedList.Count} saved";
 
@@ -45,9 +48,12 @@ namespace Yatrikapp
         {
             if (e.CommandName == "Unsave")
             {
-                int id = Convert.ToInt32(e.CommandArgument);
-                // Toggle off saved state in shared HotelStore
-                HotelStore.ToggleSaveHotel(id);
+                var user = Session["CurrentUser"] as UserAccount;
+                if (user != null && user.UserId > 0)
+                {
+                    int id = Convert.ToInt32(e.CommandArgument);
+                    HotelStore.ToggleSaveHotel(id, user.UserId);
+                }
                 BindWishlist();
             }
         }

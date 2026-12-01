@@ -1,25 +1,28 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
+using YourWebFormsProject;
 
 namespace Yatrikapp
 {
     public partial class Reviews : Page
     {
         public string AvgRatingText { get; set; } = "4.7";
-        public int TotalReviewsCount { get; set; } = 3;
-        public int Count5 { get; set; } = 2;
-        public int Count4 { get; set; } = 1;
+        public int TotalReviewsCount { get; set; } = 0;
+        public int Count5 { get; set; } = 0;
+        public int Count4 { get; set; } = 0;
         public int Count3 { get; set; } = 0;
-        public int Pct5 { get; set; } = 66;
-        public int Pct4 { get; set; } = 33;
+        public int Pct5 { get; set; } = 0;
+        public int Pct4 { get; set; } = 0;
         public int Pct3 { get; set; } = 0;
 
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
             {
+                PopulateHotelsDropdown();
+
                 bool isLoggedIn = Session["CurrentUser"] != null;
 
                 if (isLoggedIn)
@@ -27,7 +30,6 @@ namespace Yatrikapp
                     phLoggedInReviewBtn.Visible = true;
                     phAnonymousReviewBtn.Visible = false;
 
-                    // If redirected from Leave a Review in Past trips
                     if (!string.IsNullOrEmpty(Request.QueryString["hotel"]))
                     {
                         string targetHotel = Request.QueryString["hotel"];
@@ -56,9 +58,22 @@ namespace Yatrikapp
             }
         }
 
+        private void PopulateHotelsDropdown()
+        {
+            var hotels = HotelStore.GetHotels();
+            if (hotels.Count > 0)
+            {
+                ddlHotels.Items.Clear();
+                foreach (var h in hotels)
+                {
+                    string label = $"{h.Name} · {h.ShortLocation}";
+                    ddlHotels.Items.Add(new ListItem(label, label));
+                }
+            }
+        }
+
         private void BindReviews()
         {
-            // Only show APPROVED reviews
             var list = ReviewStore.GetReviews().Where(r => r.IsApproved).ToList();
 
             TotalReviewsCount = list.Count;
@@ -79,7 +94,7 @@ namespace Yatrikapp
 
         protected void btnToggleForm_Click(object sender, EventArgs e)
         {
-            pnlApprovalNotice.Visible = false; // Clear banner when user clicks toggle
+            pnlApprovalNotice.Visible = false;
             pnlReviewForm.Visible = !pnlReviewForm.Visible;
             btnToggleForm.Text = pnlReviewForm.Visible ? "Cancel" : "Add review";
         }
@@ -113,11 +128,13 @@ namespace Yatrikapp
             string hotelName = parts[0];
             string loc = parts.Length > 1 ? parts[1] : "India";
 
-            string userName = Session["UserName"] as string ?? "Arjun Sharma";
+            var user = Session["CurrentUser"] as UserAccount;
+            string userName = user != null ? user.FullName : (Session["UserName"] as string ?? "Guest");
 
-            // Submit review with IsApproved = false
             ReviewStore.AddReview(new ReviewItem
             {
+                UserId = (user != null && user.UserId > 0) ? user.UserId : (int?)null,
+                GuestEmail = user?.Email,
                 AuthorName = userName,
                 Date = DateTime.Today.ToString("yyyy-MM-dd"),
                 Rating = rating,
@@ -125,22 +142,14 @@ namespace Yatrikapp
                 Location = loc,
                 ReviewText = reviewText,
                 HelpfulCount = 0,
-                IsApproved = false // Awaiting approval
+                IsApproved = false
             });
 
-            // 1. Hide the form
             pnlReviewForm.Visible = false;
-
-            // 2. Display the green approval notice banner matching screenshot
             pnlApprovalNotice.Visible = true;
-
-            // 3. Switch button back to "Add review"
             btnToggleForm.Text = "Add review";
-
-            // 4. Reset inputs
             txtReview.Text = string.Empty;
 
-            // 5. Rebind approved reviews
             BindReviews();
         }
 
@@ -149,12 +158,7 @@ namespace Yatrikapp
             if (e.CommandName == "Helpful")
             {
                 int id = Convert.ToInt32(e.CommandArgument);
-                var list = ReviewStore.GetReviews();
-                var rev = list.FirstOrDefault(r => r.Id == id);
-                if (rev != null)
-                {
-                    rev.HelpfulCount++;
-                }
+                ReviewStore.IncrementHelpful(id);
                 BindReviews();
             }
         }

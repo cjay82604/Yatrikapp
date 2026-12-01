@@ -12,7 +12,6 @@ namespace Yatrikapp
             {
                 lblError.Visible = false;
 
-                // Pre-fill user information if logged in
                 if (Session["CurrentUser"] != null)
                 {
                     var user = (UserAccount)Session["CurrentUser"];
@@ -35,9 +34,10 @@ namespace Yatrikapp
 
             string name = txtName.Text.Trim();
             string email = txtEmail.Text.Trim();
+            string phone = txtPhone.Text.Trim();
+            string subject = ddlSubject.SelectedValue;
             string message = txtMessage.Text.Trim();
 
-            // Validation checks
             if (string.IsNullOrEmpty(name))
             {
                 lblError.Text = "Please enter your full name.";
@@ -59,22 +59,20 @@ namespace Yatrikapp
                 return;
             }
 
-            // Set confirmation details for Success state (Screenshot 3)
+            AdminStore.SaveContactMessage(name, email, phone, subject, message);
+
             litSentName.Text = Server.HtmlEncode(name);
             litSentEmail.Text = Server.HtmlEncode(email);
 
-            // Switch to Success panel
             pnlContactForm.Visible = false;
             pnlContactSuccess.Visible = true;
         }
 
         protected void btnSendAnother_Click(object sender, EventArgs e)
         {
-            // Reset message field
             txtMessage.Text = "";
             lblError.Visible = false;
 
-            // If user is guest, clear inputs
             if (Session["CurrentUser"] == null)
             {
                 txtName.Text = "";
@@ -83,7 +81,6 @@ namespace Yatrikapp
                 ddlSubject.SelectedIndex = 0;
             }
 
-            // Switch back to Contact Form panel
             pnlContactSuccess.Visible = false;
             pnlContactForm.Visible = true;
         }

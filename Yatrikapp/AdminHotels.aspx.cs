@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -9,6 +9,12 @@ namespace Yatrikapp
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["AdminEmail"] == null)
+            {
+                Response.Redirect("~/Admin.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
                 BindHotels();
@@ -89,7 +95,7 @@ namespace Yatrikapp
             }
             else if (e.CommandName == "EditHotel")
             {
-                var hotel = HotelStore.GetHotels().FirstOrDefault(h => h.Id == hotelId);
+                var hotel = HotelStore.GetHotelById(hotelId);
                 if (hotel != null)
                 {
                     pnlAddHotelForm.Visible = true;

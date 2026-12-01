@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Globalization;
 using System.Web.UI;
 using YourWebFormsProject;
 
@@ -8,50 +9,42 @@ namespace Yatrikapp
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["CurrentUser"] == null)
+            {
+                Response.Redirect("Login.aspx?returnUrl=" + Server.UrlEncode(Request.RawUrl));
+                return;
+            }
+
             if (!IsPostBack)
             {
-                EnsureUserLoggedIn();
                 LoadUserProfile();
                 LoadStats();
                 SetViewMode(true);
             }
         }
 
-        private void EnsureUserLoggedIn()
-        {
-            // If user is not yet in session, load default demo user matching Figma screenshot
-            if (Session["CurrentUser"] == null)
-            {
-                Session["CurrentUser"] = new UserAccount
-                {
-                    FullName = "Arjun Sharma",
-                    Email = "j@gmail.com",
-                    Mobile = "",
-                    Location = "India",
-                    Password = "password123"
-                };
-            }
-        }
-
         private void LoadUserProfile()
         {
-            var user = (UserAccount)Session["CurrentUser"];
+            var user = Session["CurrentUser"] as UserAccount;
             if (user == null) return;
 
-            // Initials
+            var dbUser = UserStore.GetByEmail(user.Email);
+            if (dbUser != null)
+            {
+                user = dbUser;
+                Session["CurrentUser"] = user;
+            }
+
             litAvatarInitials.Text = GetInitials(user.FullName);
 
-            // Header
             litHeaderName.Text = Server.HtmlEncode(user.FullName);
             litHeaderEmail.Text = Server.HtmlEncode(user.Email);
 
-            // View mode details
             litDetailsName.Text = Server.HtmlEncode(user.FullName);
             litDetailsEmail.Text = Server.HtmlEncode(user.Email);
             litDetailsPhone.Text = string.IsNullOrWhiteSpace(user.Mobile) ? "&mdash;" : Server.HtmlEncode(user.Mobile);
             litDetailsLocation.Text = string.IsNullOrWhiteSpace(user.Location) ? "India" : Server.HtmlEncode(user.Location);
 
-            // Edit mode fields
             txtEditName.Text = user.FullName;
             txtEditEmail.Text = user.Email;
             txtEditPhone.Text = user.Mobile ?? "";
@@ -60,19 +53,22 @@ namespace Yatrikapp
 
         private void LoadStats()
         {
+            var user = Session["CurrentUser"] as UserAccount;
+            if (user == null) return;
+
             try
             {
-                var trips = TripStore.GetTrips();
-                int tripCount = trips != null ? trips.Count : 4;
+                var trips = TripStore.GetTripsByUser(user.Email, user.UserId > 0 ? user.UserId : (int?)null);
+                int tripCount = trips != null ? trips.Count : 0;
                 litTripsCount.Text = tripCount.ToString();
 
-                // Formatted total spent matching screenshot
-                litTotalSpent.Text = "&#8377;1,22,040";
+                decimal totalSpent = TripStore.GetTotalSpentByUser(user.Email, user.UserId > 0 ? user.UserId : (int?)null);
+                litTotalSpent.Text = "&#8377;" + totalSpent.ToString("N0", new CultureInfo("en-IN"));
             }
             catch
             {
-                litTripsCount.Text = "4";
-                litTotalSpent.Text = "&#8377;1,22,040";
+                litTripsCount.Text = "0";
+                litTotalSpent.Text = "&#8377;0";
             }
         }
 
@@ -89,7 +85,7 @@ namespace Yatrikapp
 
         protected void btnEdit_Click(object sender, EventArgs e)
         {
-            var user = (UserAccount)Session["CurrentUser"];
+            var user = Session["CurrentUser"] as UserAccount;
             if (user != null)
             {
                 txtEditName.Text = user.FullName;
@@ -129,7 +125,7 @@ namespace Yatrikapp
                 return;
             }
 
-            var user = (UserAccount)Session["CurrentUser"];
+            var user = Session["CurrentUser"] as UserAccount;
             if (user != null)
             {
                 user.FullName = newName;
@@ -137,12 +133,14 @@ namespace Yatrikapp
                 user.Mobile = newPhone;
                 user.Location = string.IsNullOrEmpty(newLocation) ? "India" : newLocation;
 
-                // Persist updated user
-                Session["CurrentUser"] = user;
                 UserStore.SaveOrUpdate(user);
+                Session["CurrentUser"] = user;
+                Session["UserEmail"] = user.Email;
+                Session["UserName"] = user.FullName;
             }
 
             LoadUserProfile();
+            LoadStats();
             SetViewMode(true);
 
             lblMsg.Text = "Profile updated successfully.";
@@ -152,7 +150,7 @@ namespace Yatrikapp
 
         private string GetInitials(string name)
         {
-            if (string.IsNullOrWhiteSpace(name)) return "AS";
+            if (string.IsNullOrWhiteSpace(name)) return "U";
             string[] parts = name.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 1) return parts[0].Substring(0, 1).ToUpper();
             return (parts[0].Substring(0, 1) + parts[parts.Length - 1].Substring(0, 1)).ToUpper();

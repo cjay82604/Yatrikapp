@@ -3,6 +3,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head runat="server">
+    <meta charset="utf-8" />
     <title>Dashboard - Yatrik Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
@@ -207,13 +208,6 @@
                             </asp:Repeater>
                         </div>
                     </div>
-                </div>
-
-                <div class="yt-dash-banner">
-                    <span class="yt-dash-banner-icon">&#9888;</span>
-                    <span class="yt-dash-banner-text">
-                        <strong><asp:Literal ID="litPendingCount" runat="server">1</asp:Literal> booking pending your review.</strong> Check the bookings tab to confirm or cancel.
-                    </span>
                 </div>
             </div>
         </div>

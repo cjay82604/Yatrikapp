@@ -41,6 +41,30 @@ namespace Yatrikapp
         }
     }
 
+    [Serializable]
+    public class AdminMessageItem
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Email { get; set; }
+        public string Phone { get; set; }
+        public string Subject { get; set; }
+        public string Message { get; set; }
+        public string Status { get; set; }
+        public string SubmittedAt { get; set; }
+
+        public string Initials
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(Name)) return "U";
+                var parts = Name.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+                return $"{parts[0][0]}{parts[1][0]}".ToUpper();
+            }
+        }
+    }
+
     public static class AdminStore
     {
         public static AdminAccount ValidateAdmin(string email, string password)
@@ -367,8 +391,8 @@ namespace Yatrikapp
         {
             using (var con = DbHelper.GetOpenConnection())
             {
-                string sql = @"INSERT INTO ContactMessages (Name, Email, Phone, Subject, Message, SubmittedAt)
-                               VALUES (@Name, @Email, @Phone, @Subject, @Message, GETDATE())";
+                string sql = @"INSERT INTO ContactMessages (Name, Email, Phone, Subject, Message, Status, SubmittedAt)
+                               VALUES (@Name, @Email, @Phone, @Subject, @Message, 'Unread', GETDATE())";
                 using (var cmd = new SqlCommand(sql, con))
                 {
                     cmd.Parameters.AddWithValue("@Name", (name ?? "").Trim());
@@ -376,6 +400,67 @@ namespace Yatrikapp
                     cmd.Parameters.AddWithValue("@Phone", string.IsNullOrWhiteSpace(phone) ? (object)DBNull.Value : phone.Trim());
                     cmd.Parameters.AddWithValue("@Subject", string.IsNullOrWhiteSpace(subject) ? (object)DBNull.Value : subject.Trim());
                     cmd.Parameters.AddWithValue("@Message", (message ?? "").Trim());
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public static List<AdminMessageItem> GetContactMessages()
+        {
+            var list = new List<AdminMessageItem>();
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"SELECT MessageId, Name, Email, Phone, Subject, Message, Status, SubmittedAt
+                               FROM ContactMessages
+                               ORDER BY SubmittedAt DESC, MessageId DESC";
+                using (var cmd = new SqlCommand(sql, con))
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        DateTime submitted = reader["SubmittedAt"] == DBNull.Value
+                            ? DateTime.Now
+                            : Convert.ToDateTime(reader["SubmittedAt"]);
+
+                        list.Add(new AdminMessageItem
+                        {
+                            Id = Convert.ToInt32(reader["MessageId"]),
+                            Name = DbHelper.SafeString(reader["Name"]),
+                            Email = DbHelper.SafeString(reader["Email"]),
+                            Phone = DbHelper.SafeString(reader["Phone"], "—"),
+                            Subject = DbHelper.SafeString(reader["Subject"], "General enquiry"),
+                            Message = DbHelper.SafeString(reader["Message"]),
+                            Status = DbHelper.SafeString(reader["Status"], "Unread"),
+                            SubmittedAt = submitted.ToString("yyyy-MM-dd HH:mm")
+                        });
+                    }
+                }
+            }
+            return list;
+        }
+
+        public static void UpdateContactMessageStatus(int messageId, string status)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = "UPDATE ContactMessages SET Status = @Status WHERE MessageId = @MessageId";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@Status", status);
+                    cmd.Parameters.AddWithValue("@MessageId", messageId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public static void DeleteContactMessage(int messageId)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = "DELETE FROM ContactMessages WHERE MessageId = @MessageId";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@MessageId", messageId);
                     cmd.ExecuteNonQuery();
                 }
             }

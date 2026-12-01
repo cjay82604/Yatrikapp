@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="AdminUsers.aspx.cs" Inherits="Yatrikapp.AdminUsers" %>
+<%@ Page Language="C#" AutoEventWireup="true" CodeBehind="AdminUsers.aspx.cs" Inherits="Yatrikapp.AdminUsers" %>
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -124,6 +124,7 @@
                     <a href="AdminBookings.aspx" class="yt-admin-nav-item">Bookings</a>
                     <a href="AdminUsers.aspx" class="yt-admin-nav-item active">Users</a>
                     <a href="AdminReviews.aspx" class="yt-admin-nav-item">Reviews</a>
+                    <a href="AdminMessages.aspx" class="yt-admin-nav-item">Messages</a>
 
                     <div class="yt-admin-divider"></div>
 

@@ -34,7 +34,6 @@ namespace Yatrikapp
             litHotelsCount.Text = (hotels != null ? hotels.Count : 0).ToString();
 
             litConfirmedStays.Text = AdminStore.GetConfirmedCount().ToString();
-            litPendingCount.Text = AdminStore.GetPendingCount().ToString();
         }
 
         private void LoadRecentBookings()

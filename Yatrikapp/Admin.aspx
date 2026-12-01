@@ -1,4 +1,4 @@
-<%@ Page Title="Admin Sign In" Language="C#" AutoEventWireup="true" CodeBehind="Admin.aspx.cs" Inherits="Yatrikapp.Admin" %>
+﻿<%@ Page Title="Admin Sign In" Language="C#" AutoEventWireup="true" CodeBehind="Admin.aspx.cs" Inherits="Yatrikapp.Admin" %>
 
 <!DOCTYPE html>
 <html lang="en">

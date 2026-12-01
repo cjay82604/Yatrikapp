@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Data.SqlClient;
+using System.Globalization;
 using System.Web;
+using Yatrikapp;
 
 namespace YourWebFormsProject
 {
@@ -9,6 +11,7 @@ namespace YourWebFormsProject
     public class TripItem
     {
         public string BookingId { get; set; }
+        public int HotelId { get; set; }
         public string HotelName { get; set; }
         public string Location { get; set; }
         public string Status { get; set; } // "Upcoming", "Past", "Cancelled"
@@ -31,118 +34,210 @@ namespace YourWebFormsProject
     {
         public static List<TripItem> GetTrips()
         {
-            if (HttpContext.Current.Session["UserTrips"] == null)
+            var user = HttpContext.Current?.Session?["CurrentUser"] as UserAccount;
+            if (user == null)
             {
-                var list = new List<TripItem>
-                {
-                    // 1. Upcoming (Screenshot 1)
-                    new TripItem
-                    {
-                        BookingId = "YT-6530",
-                        HotelName = "Haveli by the Lake",
-                        Location = "Udaipur, Rajasthan",
-                        Status = "Upcoming",
-                        CheckIn = "2026-10-08",
-                        CheckOut = "2026-10-23",
-                        Nights = 15,
-                        Guests = 2,
-                        Rooms = 1,
-                        BaseRate = 8500,
-                        SubTotal = 127500,
-                        GST = 15280,
-                        TotalPrice = "1,42,800",
-                        PaymentMethod = "Pay at hotel",
-                        ImageUrl = "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80",
-                        Email = "you@example.com"
-                    },
-                    new TripItem
-                    {
-                        BookingId = "YT-0044",
-                        HotelName = "Marina Heritage Mumbai",
-                        Location = "Colaba, Maharashtra",
-                        Status = "Upcoming",
-                        CheckIn = "2026-11-01",
-                        CheckOut = "2026-11-04",
-                        Nights = 3,
-                        Guests = 2,
-                        Rooms = 1,
-                        BaseRate = 9600,
-                        SubTotal = 28800,
-                        GST = 600,
-                        TotalPrice = "29,400",
-                        PaymentMethod = "Pay at hotel",
-                        ImageUrl = "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80",
-                        Email = "you@example.com"
-                    },
-
-                    // 2. Past (Screenshot 2)
-                    new TripItem
-                    {
-                        BookingId = "YT-0041",
-                        HotelName = "Haveli by the Lake",
-                        Location = "Udaipur, Rajasthan",
-                        Status = "Past",
-                        CheckIn = "2026-08-15",
-                        CheckOut = "2026-08-19",
-                        Nights = 4,
-                        Guests = 2,
-                        Rooms = 1,
-                        BaseRate = 8500,
-                        SubTotal = 34000,
-                        GST = 3638,
-                        TotalPrice = "34,000",
-                        PaymentMethod = "Paid online",
-                        ImageUrl = "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=800&q=80",
-                        Email = "you@example.com"
-                    },
-
-                    // 3. Cancelled (Screenshot 3)
-                    new TripItem
-                    {
-                        BookingId = "YT-0045",
-                        HotelName = "Spice Garden Resort",
-                        Location = "Munnar, Kerala",
-                        Status = "Cancelled",
-                        CheckIn = "2026-08-22",
-                        CheckOut = "2026-08-26",
-                        Nights = 4,
-                        Guests = 2,
-                        Rooms = 1,
-                        BaseRate = 5200,
-                        SubTotal = 20800,
-                        GST = 2226,
-                        TotalPrice = "20,800",
-                        PaymentMethod = "Refunded",
-                        ImageUrl = "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80",
-                        Email = "you@example.com"
-                    }
-                };
-                HttpContext.Current.Session["UserTrips"] = list;
+                return new List<TripItem>();
             }
-            return (List<TripItem>)HttpContext.Current.Session["UserTrips"];
+            return GetTripsByUser(user.Email, user.UserId > 0 ? user.UserId : (int?)null);
+        }
+
+        public static List<TripItem> GetTripsByUser(string email, int? userId = null)
+        {
+            var list = new List<TripItem>();
+            string normalizedEmail = (email ?? "").Trim().ToLower();
+
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"SELECT b.BookingId, b.HotelId, b.GuestEmail, b.CheckInDate, b.CheckOutDate,
+                                      b.Nights, b.Guests, b.Rooms, b.BaseRate, b.SubTotal, b.TaxAmount,
+                                      b.TotalAmount, b.PaymentMethod, b.Status,
+                                      h.Name AS HotelTitle, h.Location AS HotelLoc, h.ImageUrl AS HotelImg
+                               FROM Bookings b
+                               INNER JOIN Hotels h ON b.HotelId = h.HotelId
+                               WHERE LOWER(b.GuestEmail) = @Email
+                                  OR (@UserId IS NOT NULL AND b.UserId = @UserId)
+                               ORDER BY b.BookingDate DESC";
+
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@Email", normalizedEmail);
+                    cmd.Parameters.AddWithValue("@UserId", userId.HasValue ? (object)userId.Value : DBNull.Value);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            list.Add(MapTrip(reader));
+                        }
+                    }
+                }
+            }
+            return list;
+        }
+
+        public static bool CreateBooking(TripItem trip, int? userId = null, int hotelId = 1, string guestName = null, string guestPhone = null)
+        {
+            DateTime checkIn = DateTime.TryParse(trip.CheckIn, out var ci) ? ci : DateTime.Today;
+            DateTime checkOut = DateTime.TryParse(trip.CheckOut, out var co) ? co : checkIn.AddDays(1);
+            int nights = trip.Nights > 0 ? trip.Nights : Math.Max(1, (int)(checkOut - checkIn).TotalDays);
+            int rooms = trip.Rooms > 0 ? trip.Rooms : 1;
+            int guests = trip.Guests > 0 ? trip.Guests : 2;
+
+            decimal totalAmount = 0;
+            if (!string.IsNullOrEmpty(trip.TotalPrice))
+            {
+                string cleaned = trip.TotalPrice.Replace("₹", "").Replace(",", "").Trim();
+                decimal.TryParse(cleaned, NumberStyles.Any, CultureInfo.InvariantCulture, out totalAmount);
+            }
+            if (totalAmount <= 0)
+            {
+                totalAmount = trip.SubTotal + trip.GST;
+            }
+
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"INSERT INTO Bookings
+                    (BookingId, UserId, HotelId, GuestName, GuestEmail, GuestPhone,
+                     CheckInDate, CheckOutDate, Nights, Guests, Rooms,
+                     BaseRate, SubTotal, TaxAmount, TotalAmount, PaymentMethod, Status, BookingDate)
+                    VALUES
+                    (@BookingId, @UserId, @HotelId, @GuestName, @GuestEmail, @GuestPhone,
+                     @CheckInDate, @CheckOutDate, @Nights, @Guests, @Rooms,
+                     @BaseRate, @SubTotal, @TaxAmount, @TotalAmount, @PaymentMethod, 'Confirmed', GETDATE())";
+
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@BookingId", trip.BookingId);
+                    cmd.Parameters.AddWithValue("@UserId", userId.HasValue && userId.Value > 0 ? (object)userId.Value : DBNull.Value);
+                    cmd.Parameters.AddWithValue("@HotelId", hotelId);
+                    cmd.Parameters.AddWithValue("@GuestName", string.IsNullOrWhiteSpace(guestName) ? (trip.HotelName ?? "Guest User") : guestName.Trim());
+                    cmd.Parameters.AddWithValue("@GuestEmail", (trip.Email ?? "").Trim().ToLower());
+                    cmd.Parameters.AddWithValue("@GuestPhone", string.IsNullOrWhiteSpace(guestPhone) ? (object)DBNull.Value : guestPhone.Trim());
+                    cmd.Parameters.AddWithValue("@CheckInDate", checkIn.Date);
+                    cmd.Parameters.AddWithValue("@CheckOutDate", checkOut.Date);
+                    cmd.Parameters.AddWithValue("@Nights", nights);
+                    cmd.Parameters.AddWithValue("@Guests", guests);
+                    cmd.Parameters.AddWithValue("@Rooms", rooms);
+                    cmd.Parameters.AddWithValue("@BaseRate", trip.BaseRate);
+                    cmd.Parameters.AddWithValue("@SubTotal", trip.SubTotal);
+                    cmd.Parameters.AddWithValue("@TaxAmount", trip.GST);
+                    cmd.Parameters.AddWithValue("@TotalAmount", totalAmount);
+                    cmd.Parameters.AddWithValue("@PaymentMethod", string.IsNullOrWhiteSpace(trip.PaymentMethod) ? "Pay at hotel" : trip.PaymentMethod);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
         }
 
         public static void AddTrip(TripItem trip)
         {
-            var trips = GetTrips();
-            trips.Insert(0, trip);
+            var user = HttpContext.Current?.Session?["CurrentUser"] as UserAccount;
+            CreateBooking(trip, user?.UserId, trip.HotelId > 0 ? trip.HotelId : 1, user?.FullName, user?.Mobile);
         }
 
         public static TripItem GetTripById(string bookingId)
         {
-            var trips = GetTrips();
-            return trips.FirstOrDefault(t => t.BookingId.Equals(bookingId, StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrWhiteSpace(bookingId)) return null;
+
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"SELECT b.BookingId, b.HotelId, b.GuestEmail, b.CheckInDate, b.CheckOutDate,
+                                      b.Nights, b.Guests, b.Rooms, b.BaseRate, b.SubTotal, b.TaxAmount,
+                                      b.TotalAmount, b.PaymentMethod, b.Status,
+                                      h.Name AS HotelTitle, h.Location AS HotelLoc, h.ImageUrl AS HotelImg
+                               FROM Bookings b
+                               INNER JOIN Hotels h ON b.HotelId = h.HotelId
+                               WHERE b.BookingId = @BookingId";
+
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@BookingId", bookingId.Trim());
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return MapTrip(reader);
+                        }
+                    }
+                }
+            }
+            return null;
         }
 
         public static bool CancelTrip(string bookingId)
         {
-            var trip = GetTripById(bookingId);
-            if (trip != null && trip.Status == "Upcoming")
+            using (var con = DbHelper.GetOpenConnection())
             {
-                trip.Status = "Cancelled";
-                return true;
+                string sql = "UPDATE Bookings SET Status = 'Cancelled' WHERE BookingId = @BookingId AND Status <> 'Cancelled'";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@BookingId", bookingId);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
             }
-            return false;
+        }
+
+        public static decimal GetTotalSpentByUser(string email, int? userId = null)
+        {
+            string normalizedEmail = (email ?? "").Trim().ToLower();
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"SELECT ISNULL(SUM(TotalAmount), 0)
+                               FROM Bookings
+                               WHERE Status <> 'Cancelled'
+                                 AND (LOWER(GuestEmail) = @Email OR (@UserId IS NOT NULL AND UserId = @UserId))";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@Email", normalizedEmail);
+                    cmd.Parameters.AddWithValue("@UserId", userId.HasValue ? (object)userId.Value : DBNull.Value);
+                    return Convert.ToDecimal(cmd.ExecuteScalar());
+                }
+            }
+        }
+
+        private static TripItem MapTrip(SqlDataReader reader)
+        {
+            DateTime checkIn = Convert.ToDateTime(reader["CheckInDate"]);
+            DateTime checkOut = Convert.ToDateTime(reader["CheckOutDate"]);
+            string dbStatus = DbHelper.SafeString(reader["Status"], "Confirmed");
+
+            string tripStatus;
+            if (dbStatus.Equals("Cancelled", StringComparison.OrdinalIgnoreCase))
+            {
+                tripStatus = "Cancelled";
+            }
+            else if (checkOut.Date < DateTime.Today || dbStatus.Equals("Past", StringComparison.OrdinalIgnoreCase))
+            {
+                tripStatus = "Past";
+            }
+            else
+            {
+                tripStatus = "Upcoming";
+            }
+
+            string checkInStr = checkIn.ToString("yyyy-MM-dd");
+            string checkOutStr = checkOut.ToString("yyyy-MM-dd");
+
+            return new TripItem
+            {
+                BookingId = DbHelper.SafeString(reader["BookingId"]),
+                HotelId = Convert.ToInt32(reader["HotelId"]),
+                HotelName = DbHelper.SafeString(reader["HotelTitle"]),
+                Location = DbHelper.SafeString(reader["HotelLoc"]),
+                Status = tripStatus,
+                CheckIn = checkInStr,
+                CheckOut = checkOutStr,
+                DateRangeText = $"{checkInStr} — {checkOutStr}",
+                Nights = Convert.ToInt32(reader["Nights"]),
+                Guests = reader["Guests"] == DBNull.Value ? 2 : Convert.ToInt32(reader["Guests"]),
+                Rooms = reader["Rooms"] == DBNull.Value ? 1 : Convert.ToInt32(reader["Rooms"]),
+                BaseRate = Convert.ToDecimal(reader["BaseRate"]),
+                SubTotal = Convert.ToDecimal(reader["SubTotal"]),
+                GST = Convert.ToDecimal(reader["TaxAmount"]),
+                TotalPrice = Convert.ToDecimal(reader["TotalAmount"]).ToString("N0", new CultureInfo("en-IN")),
+                PaymentMethod = DbHelper.SafeString(reader["PaymentMethod"], "Pay at hotel"),
+                ImageUrl = DbHelper.SafeString(reader["HotelImg"]),
+                Email = DbHelper.SafeString(reader["GuestEmail"])
+            };
         }
     }
 }

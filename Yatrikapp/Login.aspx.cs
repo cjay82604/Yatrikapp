@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Web.UI;
 
 namespace YourWebFormsProject
@@ -11,7 +11,6 @@ namespace YourWebFormsProject
 
             if (!IsPostBack)
             {
-                // If redirected from Register page
                 if (Request.QueryString["registered"] == "true")
                 {
                     pnlAlert.Visible = true;
@@ -28,6 +27,7 @@ namespace YourWebFormsProject
                 }
             }
         }
+
         protected void btnSignIn_Click(object sender, EventArgs e)
         {
             Page.Validate("LoginGroup");
@@ -40,18 +40,24 @@ namespace YourWebFormsProject
             string email = txtEmail.Text.Trim();
             string password = txtPassword.Text;
 
-            // Validate against the registered users
             UserAccount user = UserStore.Validate(email, password);
 
             if (user != null)
             {
-                // Store user session for Home page and upcoming Saved/My Trips pages
                 Session["CurrentUser"] = user;
+                Session["UserId"] = user.UserId;
                 Session["UserEmail"] = user.Email;
                 Session["UserName"] = user.FullName;
 
-                // Redirect to Home page
-                Response.Redirect("Default.aspx");
+                string returnUrl = Request.QueryString["returnUrl"];
+                if (!string.IsNullOrWhiteSpace(returnUrl) && !returnUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) && !returnUrl.StartsWith("//"))
+                {
+                    Response.Redirect(returnUrl);
+                }
+                else
+                {
+                    Response.Redirect("Default.aspx");
+                }
             }
             else
             {

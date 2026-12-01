@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Web.UI;
 
 namespace Yatrikapp
@@ -9,6 +9,12 @@ namespace Yatrikapp
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["AdminEmail"] == null)
+            {
+                Response.Redirect("~/Admin.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
                 LoadProfileData();
@@ -17,16 +23,28 @@ namespace Yatrikapp
 
         private void LoadProfileData()
         {
-            string name = Session["AdminName"] as string ?? "Admin User";
-            string email = Session["AdminEmail"] as string ?? "j@gmail.com";
-            string phone = Session["AdminPhone"] as string ?? "+91 98000 00001";
-            string loc = Session["AdminLocation"] as string ?? "Mumbai, Maharashtra";
+            string sessionEmail = Session["AdminEmail"] as string;
+            var admin = AdminStore.GetAdminByEmail(sessionEmail);
 
-            litHeadName.Text = name;
-            litFullName.Text = name;
-            litEmail.Text = email;
-            litPhone.Text = phone;
-            litLocation.Text = loc;
+            string name = admin?.FullName ?? (Session["AdminName"] as string ?? "Admin User");
+            string email = admin?.Email ?? (sessionEmail ?? "admin@yatrik.in");
+            string phone = admin?.Phone ?? (Session["AdminPhone"] as string ?? "+91 98000 00001");
+            string loc = admin?.Location ?? (Session["AdminLocation"] as string ?? "Mumbai, Maharashtra");
+
+            if (admin != null)
+            {
+                Session["AdminId"] = admin.AdminId;
+                Session["AdminName"] = admin.FullName;
+                Session["AdminEmail"] = admin.Email;
+                Session["AdminPhone"] = admin.Phone;
+                Session["AdminLocation"] = admin.Location;
+            }
+
+            litHeadName.Text = Server.HtmlEncode(name);
+            litFullName.Text = Server.HtmlEncode(name);
+            litEmail.Text = Server.HtmlEncode(email);
+            litPhone.Text = Server.HtmlEncode(phone);
+            litLocation.Text = Server.HtmlEncode(loc);
 
             txtFullName.Text = name;
             txtEmail.Text = email;
@@ -52,10 +70,27 @@ namespace Yatrikapp
 
         protected void btnSaveProfile_Click(object sender, EventArgs e)
         {
-            Session["AdminName"] = txtFullName.Text.Trim();
-            Session["AdminEmail"] = txtEmail.Text.Trim();
-            Session["AdminPhone"] = txtPhone.Text.Trim();
-            Session["AdminLocation"] = txtLocation.Text.Trim();
+            string newName = txtFullName.Text.Trim();
+            string newEmail = txtEmail.Text.Trim();
+            string newPhone = txtPhone.Text.Trim();
+            string newLocation = txtLocation.Text.Trim();
+
+            int adminId = Session["AdminId"] != null ? (int)Session["AdminId"] : 0;
+            if (adminId == 0)
+            {
+                var admin = AdminStore.GetAdminByEmail(Session["AdminEmail"] as string);
+                if (admin != null) adminId = admin.AdminId;
+            }
+
+            if (adminId > 0)
+            {
+                AdminStore.UpdateAdminProfile(adminId, newName, newEmail, newPhone, newLocation);
+            }
+
+            Session["AdminName"] = newName;
+            Session["AdminEmail"] = newEmail;
+            Session["AdminPhone"] = newPhone;
+            Session["AdminLocation"] = newLocation;
 
             LoadProfileData();
 
@@ -85,6 +120,16 @@ namespace Yatrikapp
             {
                 AlertPwdClass = "yt-alert-danger";
                 litAlertPwd.Text = "New password and Confirm password do not match.";
+                pnlAlertPwd.Visible = true;
+                return;
+            }
+
+            string adminEmail = Session["AdminEmail"] as string;
+            bool updated = AdminStore.UpdateAdminPassword(adminEmail, curr, next);
+            if (!updated)
+            {
+                AlertPwdClass = "yt-alert-danger";
+                litAlertPwd.Text = "Current password is incorrect.";
                 pnlAlertPwd.Visible = true;
                 return;
             }

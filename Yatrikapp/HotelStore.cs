@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Data.SqlClient;
 using System.Web;
+using YourWebFormsProject;
 
 namespace Yatrikapp
 {
@@ -11,7 +12,10 @@ namespace Yatrikapp
         public int Id { get; set; }
         public string Name { get; set; }
         public string Category { get; set; }
+        public string City { get; set; }
+        public string State { get; set; }
         public string Location { get; set; }
+        public string Description { get; set; }
         public double Rating { get; set; }
         public int Reviews { get; set; }
         public decimal Price { get; set; }
@@ -23,86 +27,223 @@ namespace Yatrikapp
 
     public static class HotelStore
     {
-        public static List<HotelItem> GetHotels()
+        private static int? GetCurrentUserId()
         {
-            if (HttpContext.Current.Session["AllHotelsList"] == null)
+            var user = HttpContext.Current?.Session?["CurrentUser"] as UserAccount;
+            return (user != null && user.UserId > 0) ? user.UserId : (int?)null;
+        }
+
+        public static List<HotelItem> GetHotels(int? userId = null)
+        {
+            int? uid = userId ?? GetCurrentUserId();
+            var list = new List<HotelItem>();
+
+            using (var con = DbHelper.GetOpenConnection())
             {
-                var list = new List<HotelItem>
+                string sql = @"SELECT h.HotelId, h.Name, h.Category, h.City, h.State, h.Location, h.Description,
+                                      h.Price, h.Rating, h.ReviewsCount, h.ImageUrl, h.IsFullyBooked,
+                                      CASE WHEN s.SavedId IS NOT NULL THEN 1 ELSE 0 END AS IsSaved
+                               FROM Hotels h
+                               LEFT JOIN SavedHotels s ON h.HotelId = s.HotelId AND s.UserId = @UserId
+                               ORDER BY h.Rating DESC, h.Price ASC";
+
+                using (var cmd = new SqlCommand(sql, con))
                 {
-                    new HotelItem { Id = 1, Name = "Haveli by the Lake", Category = "Heritage", Location = "Udaipur, Rajasthan", Rating = 4.9, Reviews = 204, Price = 8500, ImageUrl = "https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = false },
-                    new HotelItem { Id = 7, Name = "Spice Garden Resort", Category = "Resort", Location = "Munnar, Kerala", Rating = 4.7, Reviews = 196, Price = 5200, ImageUrl = "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = false },
-                    new HotelItem { Id = 10, Name = "Royal Sands Goa", Category = "Beach Resort", Location = "Calangute, Goa", Rating = 4.6, Reviews = 312, Price = 6800, ImageUrl = "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = true },
-                    new HotelItem { Id = 3, Name = "Jaipur Palace View", Category = "Heritage", Location = "Jaipur, Rajasthan", Rating = 4.8, Reviews = 178, Price = 7200, ImageUrl = "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80", IsFullyBooked = true, IsSaved = false },
-                    new HotelItem { Id = 4, Name = "Himalayan Nest", Category = "Mountain Lodge", Location = "Manali, Himachal Pradesh", Rating = 4.8, Reviews = 143, Price = 4500, ImageUrl = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = false },
-                    new HotelItem { Id = 8, Name = "Marina Heritage Mumbai", Category = "City Hotel", Location = "Colaba, Maharashtra", Rating = 4.7, Reviews = 209, Price = 9800, ImageUrl = "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = false },
-                    new HotelItem { Id = 5, Name = "Backwater Villa", Category = "Resort", Location = "Alleppey, Kerala", Rating = 4.8, Reviews = 187, Price = 7500, ImageUrl = "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = false },
-                    new HotelItem { Id = 2, Name = "Rann Desert Camp", Category = "Heritage", Location = "Bhuj, Gujarat", Rating = 4.9, Reviews = 112, Price = 12000, ImageUrl = "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = true },
-                    new HotelItem { Id = 11, Name = "Coorg Mist Retreat", Category = "Mountain Lodge", Location = "Madikeri, Karnataka", Rating = 4.6, Reviews = 138, Price = 5800, ImageUrl = "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = false },
-                    new HotelItem { Id = 9, Name = "Rishikesh River Lodge", Category = "Resort", Location = "Rishikesh, Uttarakhand", Rating = 4.7, Reviews = 241, Price = 4200, ImageUrl = "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = false },
-                    new HotelItem { Id = 12, Name = "Pondicherry French Quarter Inn", Category = "City Hotel", Location = "White Town, Puducherry", Rating = 4.5, Reviews = 204, Price = 5500, ImageUrl = "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=600&q=80", IsFullyBooked = false, IsSaved = false },
-                    new HotelItem { Id = 6, Name = "Corbett Jungle Stay", Category = "Resort", Location = "Jim Corbett, Uttarakhand", Rating = 4.8, Reviews = 98, Price = 9500, ImageUrl = "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=600&q=80", IsFullyBooked = true, IsSaved = false }
-                };
-                HttpContext.Current.Session["AllHotelsList"] = list;
+                    cmd.Parameters.AddWithValue("@UserId", uid.HasValue ? (object)uid.Value : -1);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            list.Add(MapHotel(reader));
+                        }
+                    }
+                }
             }
-            return (List<HotelItem>)HttpContext.Current.Session["AllHotelsList"];
+            return list;
         }
 
-        public static List<HotelItem> GetSavedHotels()
+        public static HotelItem GetHotelById(int id, int? userId = null)
         {
-            return GetHotels().Where(h => h.IsSaved).ToList();
-        }
-
-        public static void ToggleSaveHotel(int id)
-        {
-            var hotel = GetHotels().FirstOrDefault(h => h.Id == id);
-            if (hotel != null)
+            int? uid = userId ?? GetCurrentUserId();
+            using (var con = DbHelper.GetOpenConnection())
             {
-                hotel.IsSaved = !hotel.IsSaved;
+                string sql = @"SELECT h.HotelId, h.Name, h.Category, h.City, h.State, h.Location, h.Description,
+                                      h.Price, h.Rating, h.ReviewsCount, h.ImageUrl, h.IsFullyBooked,
+                                      CASE WHEN s.SavedId IS NOT NULL THEN 1 ELSE 0 END AS IsSaved
+                               FROM Hotels h
+                               LEFT JOIN SavedHotels s ON h.HotelId = s.HotelId AND s.UserId = @UserId
+                               WHERE h.HotelId = @HotelId";
+
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@HotelId", id);
+                    cmd.Parameters.AddWithValue("@UserId", uid.HasValue ? (object)uid.Value : -1);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return MapHotel(reader);
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        public static List<HotelItem> GetSavedHotels(int? userId = null)
+        {
+            int? uid = userId ?? GetCurrentUserId();
+            var list = new List<HotelItem>();
+            if (!uid.HasValue) return list;
+
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string sql = @"SELECT h.HotelId, h.Name, h.Category, h.City, h.State, h.Location, h.Description,
+                                      h.Price, h.Rating, h.ReviewsCount, h.ImageUrl, h.IsFullyBooked,
+                                      CAST(1 AS BIT) AS IsSaved
+                               FROM Hotels h
+                               INNER JOIN SavedHotels s ON h.HotelId = s.HotelId
+                               WHERE s.UserId = @UserId
+                               ORDER BY s.SavedAt DESC";
+
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@UserId", uid.Value);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            list.Add(MapHotel(reader));
+                        }
+                    }
+                }
+            }
+            return list;
+        }
+
+        public static void ToggleSaveHotel(int hotelId)
+        {
+            int? uid = GetCurrentUserId();
+            if (uid.HasValue)
+            {
+                ToggleSaveHotel(hotelId, uid.Value);
+            }
+        }
+
+        public static void ToggleSaveHotel(int hotelId, int userId)
+        {
+            using (var con = DbHelper.GetOpenConnection())
+            {
+                string checkSql = "SELECT COUNT(*) FROM SavedHotels WHERE UserId = @UserId AND HotelId = @HotelId";
+                using (var cmd = new SqlCommand(checkSql, con))
+                {
+                    cmd.Parameters.AddWithValue("@UserId", userId);
+                    cmd.Parameters.AddWithValue("@HotelId", hotelId);
+                    int count = Convert.ToInt32(cmd.ExecuteScalar());
+
+                    string actionSql = count > 0
+                        ? "DELETE FROM SavedHotels WHERE UserId = @UserId AND HotelId = @HotelId"
+                        : "INSERT INTO SavedHotels (UserId, HotelId, SavedAt) VALUES (@UserId, @HotelId, GETDATE())";
+
+                    using (var actionCmd = new SqlCommand(actionSql, con))
+                    {
+                        actionCmd.Parameters.AddWithValue("@UserId", userId);
+                        actionCmd.Parameters.AddWithValue("@HotelId", hotelId);
+                        actionCmd.ExecuteNonQuery();
+                    }
+                }
             }
         }
 
         public static void AddHotel(string name, string category, string city, string state, decimal price, bool available)
         {
-            var list = GetHotels();
-            int newId = list.Count > 0 ? list.Max(h => h.Id) + 1 : 1;
-            string loc = string.IsNullOrEmpty(state) ? city : $"{city}, {state}";
-            list.Insert(0, new HotelItem
+            string loc = string.IsNullOrWhiteSpace(state) ? city : $"{city}, {state}";
+            string defaultImg = "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80";
+
+            using (var con = DbHelper.GetOpenConnection())
             {
-                Id = newId,
-                Name = name,
-                Category = category,
-                Location = loc,
-                Price = price,
-                Rating = 4.8,
-                Reviews = 10,
-                IsFullyBooked = !available,
-                IsSaved = false,
-                ImageUrl = "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80"
-            });
+                string sql = @"INSERT INTO Hotels (Name, Category, City, State, Location, Description, Price, Rating, ReviewsCount, ImageUrl, IsFullyBooked, CreatedAt)
+                               VALUES (@Name, @Category, @City, @State, @Location, @Description, @Price, 4.8, 10, @ImageUrl, @IsFullyBooked, GETDATE())";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@Name", (name ?? "").Trim());
+                    cmd.Parameters.AddWithValue("@Category", category ?? "Heritage");
+                    cmd.Parameters.AddWithValue("@City", (city ?? "").Trim());
+                    cmd.Parameters.AddWithValue("@State", string.IsNullOrWhiteSpace(state) ? (object)DBNull.Value : state.Trim());
+                    cmd.Parameters.AddWithValue("@Location", loc);
+                    cmd.Parameters.AddWithValue("@Description", $"Experience curated Indian hospitality at {name} in {loc}.");
+                    cmd.Parameters.AddWithValue("@Price", price);
+                    cmd.Parameters.AddWithValue("@ImageUrl", defaultImg);
+                    cmd.Parameters.AddWithValue("@IsFullyBooked", !available);
+                    cmd.ExecuteNonQuery();
+                }
+            }
         }
 
         public static void UpdateHotel(int id, string name, string category, string city, string state, decimal price, bool available)
         {
-            var list = GetHotels();
-            var hotel = list.FirstOrDefault(h => h.Id == id);
-            if (hotel != null)
+            string loc = string.IsNullOrWhiteSpace(state) ? city : $"{city}, {state}";
+
+            using (var con = DbHelper.GetOpenConnection())
             {
-                hotel.Name = name;
-                hotel.Category = category;
-                hotel.Location = string.IsNullOrEmpty(state) ? city : $"{city}, {state}";
-                hotel.Price = price;
-                hotel.IsFullyBooked = !available;
+                string sql = @"UPDATE Hotels
+                               SET Name = @Name, Category = @Category, City = @City, State = @State,
+                                   Location = @Location, Price = @Price, IsFullyBooked = @IsFullyBooked
+                               WHERE HotelId = @HotelId";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@HotelId", id);
+                    cmd.Parameters.AddWithValue("@Name", (name ?? "").Trim());
+                    cmd.Parameters.AddWithValue("@Category", category ?? "Heritage");
+                    cmd.Parameters.AddWithValue("@City", (city ?? "").Trim());
+                    cmd.Parameters.AddWithValue("@State", string.IsNullOrWhiteSpace(state) ? (object)DBNull.Value : state.Trim());
+                    cmd.Parameters.AddWithValue("@Location", loc);
+                    cmd.Parameters.AddWithValue("@Price", price);
+                    cmd.Parameters.AddWithValue("@IsFullyBooked", !available);
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
 
         public static void DeleteHotel(int id)
         {
-            var list = GetHotels();
-            var hotel = list.FirstOrDefault(h => h.Id == id);
-            if (hotel != null)
+            using (var con = DbHelper.GetOpenConnection())
             {
-                list.Remove(hotel);
+                string sql = "DELETE FROM Hotels WHERE HotelId = @HotelId";
+                using (var cmd = new SqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@HotelId", id);
+                    cmd.ExecuteNonQuery();
+                }
             }
+        }
+
+        private static HotelItem MapHotel(SqlDataReader reader)
+        {
+            string city = DbHelper.SafeString(reader["City"]);
+            string state = DbHelper.SafeString(reader["State"]);
+            string location = DbHelper.SafeString(reader["Location"]);
+            if (string.IsNullOrEmpty(location))
+            {
+                location = string.IsNullOrEmpty(state) ? city : $"{city}, {state}";
+            }
+
+            return new HotelItem
+            {
+                Id = Convert.ToInt32(reader["HotelId"]),
+                Name = DbHelper.SafeString(reader["Name"]),
+                Category = DbHelper.SafeString(reader["Category"]),
+                City = city,
+                State = state,
+                Location = location,
+                Description = DbHelper.SafeString(reader["Description"]),
+                Rating = reader["Rating"] == DBNull.Value ? 4.5 : Convert.ToDouble(reader["Rating"]),
+                Reviews = reader["ReviewsCount"] == DBNull.Value ? 0 : Convert.ToInt32(reader["ReviewsCount"]),
+                Price = Convert.ToDecimal(reader["Price"]),
+                ImageUrl = DbHelper.SafeString(reader["ImageUrl"]),
+                IsFullyBooked = reader["IsFullyBooked"] != DBNull.Value && Convert.ToBoolean(reader["IsFullyBooked"]),
+                IsSaved = reader["IsSaved"] != DBNull.Value && Convert.ToBoolean(reader["IsSaved"])
+            };
         }
     }
 }

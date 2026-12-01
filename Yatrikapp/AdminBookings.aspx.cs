@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Web.UI;
 using System.Web.UI.WebControls;
@@ -15,6 +15,12 @@ namespace Yatrikapp
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["AdminEmail"] == null)
+            {
+                Response.Redirect("~/Admin.aspx");
+                return;
+            }
+
             if (!IsPostBack)
             {
                 BindBookings();
@@ -25,7 +31,6 @@ namespace Yatrikapp
         {
             var all = AdminStore.GetBookings();
 
-            // Dynamic filter counts
             int total = all.Count;
             int confirmed = AdminStore.GetConfirmedCount();
             int pending = AdminStore.GetPendingCount();
@@ -37,13 +42,11 @@ namespace Yatrikapp
             btnFilterCancelled.Text = $"Cancelled ({cancelled})";
             litTotalSubtitle.Text = $"{total} total bookings";
 
-            // Active button classes
             btnFilterAll.CssClass = "yt-filter-btn" + (CurrentFilter == "All" ? " active" : "");
             btnFilterConfirmed.CssClass = "yt-filter-btn" + (CurrentFilter == "Confirmed" ? " active" : "");
             btnFilterPending.CssClass = "yt-filter-btn" + (CurrentFilter == "Pending" ? " active" : "");
             btnFilterCancelled.CssClass = "yt-filter-btn" + (CurrentFilter == "Cancelled" ? " active" : "");
 
-            // Apply filter dynamically
             var filtered = all;
             if (CurrentFilter != "All")
             {

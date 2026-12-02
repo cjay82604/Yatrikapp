@@ -82,6 +82,30 @@
         .yt-per-night { font-size: 0.72rem; font-weight: 400; color: #8C7C71; }
         .yt-dash-banner { background-color: #FEF9E7; border: 1px solid #F3E3B5; border-radius: 10px; padding: 14px 20px; display: flex; align-items: center; gap: 12px; font-size: 0.84rem; color: #795548; }
         .yt-dash-banner-icon { font-size: 1.1rem; color: #D9822B; }
+
+        @media (max-width: 900px) {
+            .yt-dash-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .yt-dash-two-col { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .yt-admin-topbar-inner { align-items: flex-start; flex-direction: column; gap: 12px; }
+            .yt-admin-nav-right { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+            .yt-admin-nav-item { padding: 6px 10px; font-size: 0.8rem; }
+            .yt-admin-divider { display: none; }
+            .yt-admin-dash-container { padding: 0 16px; }
+            .yt-admin-dash-page { padding: 24px 0 40px; }
+            .yt-dash-title { font-size: 1.75rem; }
+            .yt-dash-kpi-grid { gap: 12px; }
+            .yt-dash-kpi-card { padding: 16px; }
+            .yt-dash-kpi-value { font-size: 1.4rem; }
+            .yt-dash-panel { padding: 18px 16px; }
+            .yt-dash-banner { align-items: flex-start; }
+        }
+
+        @media (max-width: 380px) {
+            .yt-dash-kpi-grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>

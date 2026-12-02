@@ -29,7 +29,7 @@
                             </svg>
                         </div>
                         <div class="yt-contact-card-title">Call us</div>
-                        <div class="yt-contact-card-val">+91 98000 00001</div>
+                        <div class="yt-contact-card-val">+91 98000 00011</div>
                         <div class="yt-contact-card-sub">Mon-Sat, 9 am - 7 pm IST</div>
                     </div>
 

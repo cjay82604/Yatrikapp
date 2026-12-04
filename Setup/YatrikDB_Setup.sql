@@ -185,3 +185,24 @@ BEGIN
     SET IDENTITY_INSERT dbo.Hotels OFF;
 END;
 GO
+
+-- Demo Bookings & Reviews
+DECLARE @DemoUserId INT = (SELECT TOP 1 UserId FROM Users WHERE Email = 'j@gmail.com');
+
+IF NOT EXISTS (SELECT 1 FROM Bookings) AND @DemoUserId IS NOT NULL
+BEGIN
+    INSERT INTO Bookings (BookingId, UserId, HotelId, GuestName, GuestEmail, GuestPhone, CheckInDate, CheckOutDate, Nights, Guests, Rooms, BaseRate, SubTotal, TaxAmount, TotalAmount, PaymentMethod, Status, BookingDate)
+    VALUES
+    ('YT-6530', @DemoUserId, 1, 'Arjun Sharma', 'j@gmail.com', '+91 98765 43210', '2027-02-08', '2027-02-23', 15, 2, 1, 8500, 127500, 15300, 142800, 'Pay at hotel', 'Confirmed', GETDATE()),
+    ('YT-7470', @DemoUserId, 2, 'Arjun Sharma', 'j@gmail.com', '+91 98765 43210', '2027-01-15', '2027-01-16', 1, 2, 1, 12000, 12000, 1440, 13440, 'Pay at hotel', 'Confirmed', GETDATE());
+END;
+
+IF NOT EXISTS (SELECT 1 FROM Reviews)
+BEGIN
+    INSERT INTO Reviews (HotelId, UserId, GuestName, GuestEmail, Rating, Comment, Status, HelpfulCount, ReviewDate)
+    VALUES
+    (1, @DemoUserId, 'Priya Sharma', 'priya.s@gmail.com', 5, 'Absolutely magical. The lake view, the staff, the heritage ambience — Yatrik made it all so easy to book. Will stay again!', 'Published', 0, '2026-07-10'),
+    (10, @DemoUserId, 'Rahul Mehta', 'rahul.m@gmail.com', 4, 'Great beach resort. Clean rooms and fantastic seafood. The pool could be better maintained but overall a wonderful trip.', 'Published', 0, '2026-06-28'),
+    (7, @DemoUserId, 'Anjali Nair', 'anjali.n@gmail.com', 5, 'Woke up to misty tea gardens every morning. The Ayurvedic massage was the highlight. Pure Kerala magic.', 'Published', 0, '2026-06-15');
+END;
+GO

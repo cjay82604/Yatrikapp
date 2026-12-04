@@ -27,5 +27,23 @@ namespace Yatrikapp
         {
             return (value == null || value == DBNull.Value) ? defaultValue : value.ToString();
         }
+
+        /// <summary>
+        /// Verifies that the configured YatrikDB connection can be opened.
+        /// </summary>
+        public static bool TestConnection()
+        {
+            try
+            {
+                using (var con = GetOpenConnection())
+                {
+                    return con.State == System.Data.ConnectionState.Open;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
     }
 }

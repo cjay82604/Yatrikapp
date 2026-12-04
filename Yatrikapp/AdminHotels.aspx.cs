@@ -47,9 +47,12 @@ namespace Yatrikapp
 
             decimal price = 8500;
             string cleanPrice = txtPrice.Text.Replace("₹", "").Replace(",", "").Trim();
-            decimal.TryParse(cleanPrice, out price);
+            if (!decimal.TryParse(cleanPrice, out price) || price <= 0)
+            {
+                price = 8500;
+            }
 
-            if (string.IsNullOrEmpty(name))
+            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(city))
             {
                 return;
             }

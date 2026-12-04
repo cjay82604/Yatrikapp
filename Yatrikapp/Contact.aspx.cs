@@ -52,6 +52,23 @@ namespace Yatrikapp
                 return;
             }
 
+            try
+            {
+                var addr = new System.Net.Mail.MailAddress(email);
+                if (!addr.Address.Equals(email, StringComparison.OrdinalIgnoreCase))
+                {
+                    lblError.Text = "Please enter a valid email address.";
+                    lblError.Visible = true;
+                    return;
+                }
+            }
+            catch
+            {
+                lblError.Text = "Please enter a valid email address.";
+                lblError.Visible = true;
+                return;
+            }
+
             if (string.IsNullOrEmpty(message))
             {
                 lblError.Text = "Please enter your message.";

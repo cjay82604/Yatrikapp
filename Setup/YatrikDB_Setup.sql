@@ -167,15 +167,21 @@ END;
 -- Demo Hotels
 IF NOT EXISTS (SELECT 1 FROM Hotels)
 BEGIN
-    INSERT INTO Hotels (Name, Category, City, State, Location, Price, Rating, ReviewsCount, ImageUrl, IsFullyBooked)
+    SET IDENTITY_INSERT dbo.Hotels ON;
+    INSERT INTO Hotels (HotelId, Name, Category, City, State, Location, Price, Rating, ReviewsCount, ImageUrl, IsFullyBooked)
     VALUES 
-    ('Haveli by the Lake', 'Heritage', 'Udaipur', 'Rajasthan', 'Udaipur, Rajasthan', 8500.00, 4.9, 204, 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', 0),
-    ('Rann Desert Camp', 'Heritage', 'Bhuj', 'Gujarat', 'Bhuj, Gujarat', 12000.00, 4.9, 112, 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=600&q=80', 0),
-    ('Royal Sands Goa', 'Beach Resort', 'Calangute', 'Goa', 'Calangute, Goa', 6800.00, 4.6, 312, 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80', 0),
-    ('Spice Garden Resort', 'Resort', 'Munnar', 'Kerala', 'Munnar, Kerala', 5200.00, 4.7, 196, 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=600&q=80', 0),
-    ('Jaipur Palace View', 'Heritage', 'Jaipur', 'Rajasthan', 'Jaipur, Rajasthan', 7200.00, 4.8, 178, 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80', 1),
-    ('Himalayan Nest', 'Mountain Lodge', 'Manali', 'Himachal Pradesh', 'Manali, Himachal Pradesh', 4500.00, 4.8, 143, 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80', 0),
-    ('Marina Heritage Mumbai', 'City Hotel', 'Colaba', 'Maharashtra', 'Colaba, Maharashtra', 9800.00, 4.7, 209, 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=600&q=80', 0),
-    ('Backwater Villa', 'Resort', 'Alleppey', 'Kerala', 'Alleppey, Kerala', 7500.00, 4.8, 187, 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80', 0);
+    (1, 'Haveli by the Lake', 'Heritage', 'Udaipur', 'Rajasthan', 'Udaipur, Rajasthan', 8500.00, 4.9, 204, 'https://images.unsplash.com/photo-1599661046289-e31897846e41?auto=format&fit=crop&w=600&q=80', 0),
+    (2, 'Rann Desert Camp', 'Heritage', 'Bhuj', 'Gujarat', 'Bhuj, Gujarat', 12000.00, 4.9, 112, 'https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=600&q=80', 0),
+    (3, 'Jaipur Palace View', 'Heritage', 'Jaipur', 'Rajasthan', 'Jaipur, Rajasthan', 7200.00, 4.8, 178, 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80', 1),
+    (4, 'Himalayan Nest', 'Mountain Lodge', 'Manali', 'Himachal Pradesh', 'Manali, Himachal Pradesh', 4500.00, 4.8, 143, 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80', 0),
+    (5, 'Backwater Villa', 'Resort', 'Alleppey', 'Kerala', 'Alleppey, Kerala', 7500.00, 4.8, 187, 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=600&q=80', 0),
+    (6, 'Corbett Jungle Stay', 'Resort', 'Jim Corbett', 'Uttarakhand', 'Jim Corbett, Uttarakhand', 9500.00, 4.8, 98, 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=600&q=80', 1),
+    (7, 'Spice Garden Resort', 'Resort', 'Munnar', 'Kerala', 'Munnar, Kerala', 5200.00, 4.7, 196, 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=600&q=80', 0),
+    (8, 'Marina Heritage Mumbai', 'City Hotel', 'Colaba', 'Maharashtra', 'Colaba, Maharashtra', 9800.00, 4.7, 209, 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=600&q=80', 0),
+    (9, 'Rishikesh River Lodge', 'Resort', 'Rishikesh', 'Uttarakhand', 'Rishikesh, Uttarakhand', 4200.00, 4.7, 241, 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80', 0),
+    (10, 'Royal Sands Goa', 'Beach Resort', 'Calangute', 'Goa', 'Calangute, Goa', 6800.00, 4.6, 312, 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=600&q=80', 0),
+    (11, 'Coorg Mist Retreat', 'Mountain Lodge', 'Madikeri', 'Karnataka', 'Madikeri, Karnataka', 5800.00, 4.6, 138, 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=600&q=80', 0),
+    (12, 'Pondicherry French Quarter Inn', 'City Hotel', 'White Town', 'Puducherry', 'White Town, Puducherry', 5500.00, 4.5, 204, 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=600&q=80', 0);
+    SET IDENTITY_INSERT dbo.Hotels OFF;
 END;
 GO

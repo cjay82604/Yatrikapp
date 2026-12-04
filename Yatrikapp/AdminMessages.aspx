@@ -206,7 +206,7 @@
                                         <div>
                                             <div class="yt-msg-name"><%#: Eval("Name") %></div>
                                             <div class="yt-msg-meta">
-                                                <%#: Eval("Email") %> &middot; <%#: Eval("Phone") %>
+                                                <a href='mailto:<%#: Eval("Email") %>' style="color:#A0522D; text-decoration:none;"><%#: Eval("Email") %></a> &middot; <%#: Eval("Phone") %>
                                             </div>
                                         </div>
                                     </div>
